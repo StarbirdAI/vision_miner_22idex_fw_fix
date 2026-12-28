@@ -1,0 +1,21 @@
+; Reset xCompMode to manual Mode
+set global.xCompMode = "manual"
+
+; Reset Manual Compensation to 0
+set global.xCompManual = 0
+
+; Reset Auto Compensation to 0
+set global.xCompAuto = 0
+
+
+
+; Update XCompMode.g to save the new mode permanently
+echo >"0:/sys/user/variables/XCompMode.g" "set global.xCompMode = """^{global.xCompMode}^""""
+
+; Update XCompManual.g to save the new value
+echo >"0:/sys/user/variables/XCompManual.g" "set global.xCompManual = "^{global.xCompManual}
+
+; Write updated value to XCompAuto.g
+echo >"0:/sys/user/variables/XCompAuto.g" "set global.xCompAuto = "^{global.xCompAuto}
+
+echo "Compensation is set to 0 and Manual Mode"

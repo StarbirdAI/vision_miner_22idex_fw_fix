@@ -1,0 +1,924 @@
+; Params:
+; A1 - auto execution | A0 (or not provided) - manual execution
+
+; Define execution mode for logging
+var executionMode = "manual"
+if exists(param.A) && param.A == 1
+  set var.executionMode = "auto"
+
+if var.executionMode == "manual"
+  M291 S1 T5 R"Update in progress" P"Please wait while your device is being updated..."
+
+
+; Check of logs folder exists or create it
+var logsDir = "0:/sys/logs"
+if !fileexists(var.logsDir)
+  M470 P{var.logsDir}
+  
+; Check if old user folder exists, if not - stop this macro
+if !fileexists("0:/user")
+  if var.executionMode == "manual"
+    M291 S1 T30 R"Update is not possible" P"This update can not be done due to missing old /user folder"
+  M99
+
+; Check if new /sys/user folder exists ot create it
+var newUserDir = "0:/sys/user"
+if !fileexists(var.newUserDir)
+  M470 P{var.newUserDir}
+
+; Check if user variables folder exists or create it
+var variablesDir = var.newUserDir ^ "/variables"
+if !fileexists(var.variablesDir)
+  M470 P{var.variablesDir}
+
+; Check if user actions folder exists or create it
+var actionsDir = var.newUserDir ^ "/actions"
+if !fileexists(var.actionsDir)
+  M470 P{var.actionsDir}
+
+var migrationLogPath = var.logsDir ^ "/migration_to_4.1.0_" ^ random(999) ^ ".csv"
+var migrationMessages = {"New file has been successfully created.", "New file already exists. Skipping.", "Old file is missing. Create new file with default value.", "Global variable set with name: "}
+echo >{var.migrationLogPath} "time,message,old_file,new_file"
+echo >>{var.migrationLogPath} state.time ^ ",Migration start,,"
+echo >>{var.migrationLogPath} state.time ^ ",Execution mode: " ^ var.executionMode ^ ",,"
+
+; 0 - old file path | 1 - new file path
+var destGlobalVarName = ""
+var defaultVarValue = ""
+var userFilePaths = {"",""}
+var varsCodeComments = {" ;default value is set by the migration script (global var was not found)", " ;default value is set by the migration script (old user file was not found)"}
+var varsActionsComments = {" ;call macro from the new location in /sys/user/actions/", " ; Enable Bed Heater fault detection ;(set as default by migration script)"}
+
+; array for collecting migration statistics:
+; global variables added | action files copied | action files skipped | action files set with default value
+var stats = {0, 0, 0, 0}
+
+; In this section variables are being copied ot the new location
+
+; 1.1 Copy APName.g to variables
+set var.userFilePaths = {"0:/user/APname.g", "0:/sys/user/variables/APName.g"}
+set var.destGlobalVarName = "APName" ; define destination global variable name
+set var.defaultVarValue = """22 IDEX"""
+
+if fileexists(var.userFilePaths[0])
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.APname)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = """ ^ global.APname ^ """"
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.2 Copy filamentbackup.g to variables - do not migrate (set to default)
+set var.userFilePaths = {"0:/user/filamentbackup.g", "0:/sys/user/variables/FilamentBackup.g"}
+set var.destGlobalVarName = "filamentBackup" ; define destination global variable name
+set var.defaultVarValue = "false"
+
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.filamentbackup)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.filamentbackup
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.3 Copy heaterfault_timer.g to variables - do not migrate (set to default)
+set var.userFilePaths = {"0:/user/heaterfault_timer.g", "0:/sys/user/variables/HeaterFaultTimer.g"}
+set var.destGlobalVarName = "heaterFaultTimer" ; define destination global variable name
+set var.defaultVarValue = "-1"
+
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.heaterfault_timer)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.heaterfault_timer
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.4 Copy hepafan.g to variables - do not migrate (set to default)
+set var.userFilePaths = {"0:/user/hepafan.g", "0:/sys/user/variables/HepaFan.g"}
+set var.destGlobalVarName = "hepaFan" ; define destination global variable name
+set var.defaultVarValue = "191"
+
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.hepafan)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.hepafan
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.5 Copy periodic_wiping.g to variables - do not migrate (set to default)
+set var.userFilePaths = {"0:/user/periodic_wiping.g", "0:/sys/user/variables/PeriodicWiping.g"}
+set var.destGlobalVarName = "periodicWiping" ; define destination global variable name
+set var.defaultVarValue = "0"
+
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.periodic_wiping)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.periodic_wiping
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.6 Copy pickupangle.g to variables
+set var.userFilePaths = {"0:/user/pickupangle.g", "0:/sys/user/variables/PickUpAngle.g"}
+set var.destGlobalVarName = "probePickAngle" ; define destination global variable name
+set var.defaultVarValue = "170"
+
+if fileexists(var.userFilePaths[0])
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.probePickAngle)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.probePickAngle
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.7 Copy pickupposition.g to variables
+set var.userFilePaths = {"0:/user/pickupposition.g", "0:/sys/user/variables/PickUpPosition.g"}
+set var.destGlobalVarName = "probePickX" ; define destination global variable name
+set var.defaultVarValue = "96.700"
+
+if fileexists(var.userFilePaths[0])
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.probePickX)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.probePickX
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.8 Copy rtzoffset.g to variables
+set var.userFilePaths = {"0:/user/rtzoffset.g", "0:/sys/user/variables/Tool-1-ZOffset.g"}
+set var.destGlobalVarName = "tool1ZOffset" ; define destination global variable name
+set var.defaultVarValue = "0.0"
+
+if fileexists(var.userFilePaths[0])
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.rtzoffset)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.rtzoffset
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.9 Copy stepscal.g to variables - do not migrate (set to default)
+set var.userFilePaths = {"0:/user/stepscal.g", "0:/sys/user/variables/StepsCalibration.g"}
+set var.destGlobalVarName = "stepsCalibration" ; define destination global variable name
+set var.defaultVarValue = "false"
+
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.stepscal)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.stepscal
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.10 Copy uoffset.g to variables
+set var.userFilePaths = {"0:/user/uoffset.g", "0:/sys/user/variables/UOffset.g"}
+set var.destGlobalVarName = "uOffset" ; define destination global variable name
+set var.defaultVarValue = "1.594997"
+
+if fileexists(var.userFilePaths[0])
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.uoffset)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.uoffset
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.11 Copy xcomp_auto.g to variables
+set var.userFilePaths = {"0:/user/xcomp_auto.g", "0:/sys/user/variables/XCompAuto.g"}
+set var.destGlobalVarName = "xCompAuto" ; define destination global variable name
+set var.defaultVarValue = "0.0"
+
+if fileexists(var.userFilePaths[0])
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.xcomp_auto)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.xcomp_auto
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.12 Copy xcomp_manual.g to variables
+set var.userFilePaths = {"0:/user/xcomp_manual.g", "0:/sys/user/variables/XCompManual.g"}
+set var.destGlobalVarName = "xCompManual" ; define destination global variable name
+set var.defaultVarValue = "0.0"
+
+if fileexists(var.userFilePaths[0])
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.xcomp_manual)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^" = " ^ global.xcomp_manual
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.13 Copy xcomp_mode.g to variables
+set var.userFilePaths = {"0:/user/xcomp_mode.g", "0:/sys/user/variables/XCompMode.g"}
+set var.destGlobalVarName = "xCompMode" ; define destination global variable name
+set var.defaultVarValue = """manual"""
+
+if fileexists(var.userFilePaths[0])
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.xcomp_mode)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = """ ^ global.xcomp_mode ^ """"
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.14 Copy xy_square_auto.g to variables - do not migrate (set to default)
+set var.userFilePaths = {"0:/user/xy_square_auto.g", "0:/sys/user/variables/XySquareAuto.g"}
+set var.destGlobalVarName = "xySquareAuto" ; define destination global variable name
+set var.defaultVarValue = "0.0"
+
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.xy_square_auto)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.xy_square_auto
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.15 Copy xy_square_manual.g to variables - do not migrate (set to default)
+set var.userFilePaths = {"0:/user/xy_square_manual.g", "0:/sys/user/variables/XySquareManual.g"}
+set var.destGlobalVarName = "xySquareManual" ; define destination global variable name
+set var.defaultVarValue = "0.0"
+
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.xy_square_manual)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.xy_square_manual
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.16 Copy xy_square_mode.g to variables - do not migrate (set to default)
+set var.userFilePaths = {"0:/user/xy_square_mode.g", "0:/sys/user/variables/XySquareMode.g"}
+set var.destGlobalVarName = "xySquareMode" ; define destination global variable name
+set var.defaultVarValue = """manual"""
+
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.xy_square_mode)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = """ ^ global.xy_square_mode ^ """"
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.17 Copy yoffset.g to variables
+set var.userFilePaths = {"0:/user/yoffset.g", "0:/sys/user/variables/YOffset.g"}
+set var.destGlobalVarName = "yOffset" ; define destination global variable name
+set var.defaultVarValue = "1.106251"
+
+if fileexists(var.userFilePaths[0])
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.yoffset)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.yoffset
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.18 Copy zoffset.g to variables
+set var.userFilePaths = {"0:/user/zoffset.g", "0:/sys/user/variables/ZOffset.g"}
+set var.destGlobalVarName = "zOffset" ; define destination global variable name
+set var.defaultVarValue = "9.0"
+
+if fileexists(var.userFilePaths[0])
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.zoffset)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.zoffset
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.19 Copy ycomp.g to variables
+set var.userFilePaths = {"0:/user/ycomp.g", "0:/sys/user/variables/YComp.g"}
+set var.destGlobalVarName = "yComp" ; define destination global variable name
+set var.defaultVarValue = "null"
+
+if fileexists(var.userFilePaths[0])
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.ycomp)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.ycomp
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.20 Copy tool0extrude.g to variables - do not migrate (set to default)
+set var.userFilePaths = {"0:/user/tool0extrude.g", "0:/sys/user/variables/Tool-0-Extrude.g"}
+set var.destGlobalVarName = "tool0ExtrudeDistance" ; define destination global variable name
+set var.defaultVarValue = "; Tool 0 extrusion prime remains at the default value (10mm at F9000)."
+
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.tool0ExtrudeDistance)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.tool0ExtrudeDistance
+  else
+    echo >{var.userFilePaths[1]} var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.21 Copy tool0retract.g to variables - do not migrate (set to default)
+set var.userFilePaths = {"0:/user/tool0retract.g", "0:/sys/user/variables/Tool-0-Retract.g"}
+set var.destGlobalVarName = "tool0RetractDistance" ; define destination global variable name
+set var.defaultVarValue = "; Tool 0 retraction remains at the default value (-5mm at F3000)."
+
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.tool0RetractDistance)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.tool0RetractDistance
+  else
+    echo >{var.userFilePaths[1]} var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.22 Copy tool1extrude.g to variables - do not migrate (set to default)
+set var.userFilePaths = {"0:/user/tool1extrude.g", "0:/sys/user/variables/Tool-1-Extrude.g"}
+set var.destGlobalVarName = "tool1ExtrudeDistance" ; define destination global variable name
+set var.defaultVarValue = "; Tool 1 extrusion prime remains at the default value (10mm at F9000)."
+
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.tool1ExtrudeDistance)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.tool1ExtrudeDistance
+  else
+    echo >{var.userFilePaths[1]} var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.23 Copy tool1retract.g to variables - do not migrate (set to default)
+set var.userFilePaths = {"0:/user/tool1retract.g", "0:/sys/user/variables/Tool-1-Retract.g"}
+set var.destGlobalVarName = "tool1RetractDistance" ; define destination global variable name
+set var.defaultVarValue = "; Tool 1 retraction remains at the default value (-5mm at F3000)."
+
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.tool1RetractDistance)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.tool1RetractDistance
+  else
+    echo >{var.userFilePaths[1]} var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.24 Copy pickuppositiony.g to variables - do not migrate (set to default)
+set var.userFilePaths = {"0:/user/pickuppositiony.g", "0:/sys/user/variables/PickUpPositionY.g"}
+set var.destGlobalVarName = "probePickY" ; define destination global variable name
+set var.defaultVarValue = "null"
+
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.probePickY)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.probePickY
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.25 Copy brushYPosition.g to variables - do not migrate (set to default)
+set var.userFilePaths = {"0:/user/brushYPosition.g", "0:/sys/user/variables/BrushYPosition.g"}
+set var.destGlobalVarName = "brushYPosition" ; define destination global variable name
+set var.defaultVarValue = "null"
+
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.brushYPosition)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.brushYPosition
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.26 Copy homeXUPosition.g to variables
+set var.userFilePaths = {"0:/user/homeXUPosition.g", "0:/sys/user/variables/HomeXUPosition.g"}
+set var.destGlobalVarName = "homeXUPosition" ; define destination global variable name
+set var.defaultVarValue = "null"
+
+if fileexists(var.userFilePaths[0])
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.homeXUPosition)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.homeXUPosition
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+; 1.27 Copy chamberwait.g to variables - IT CONFLICTS WITH THE POSSIBLE ACTION FILE FORMAT IN OLD FIRMWARE
+; WE SET IT TO DEFAULT VALUE "true" DURING MIGRATION
+set var.userFilePaths = {"0:/user/chamberwait-dangerous-to-migrate.g", "0:/sys/user/variables/ChamberWait.g"}
+set var.destGlobalVarName = "chamberWait" ; define destination global variable name
+set var.defaultVarValue = "true"
+
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  M98 P{var.userFilePaths[0]} ; load old variable value
+  if exists(global.chamberWait)
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ global.chamberWait
+  else
+    echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^ " = " ^ var.defaultVarValue ^ var.varsCodeComments[0]
+else
+  echo >{var.userFilePaths[1]} "set global." ^ var.destGlobalVarName ^" = " ^ var.defaultVarValue ^ var.varsCodeComments[1]
+echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[3] ^ var.destGlobalVarName ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+set var.stats[0] = var.stats[0] + 1
+
+
+
+; ---- END OF VARIABLES COPY ---- ;
+
+
+; In this section files with G-code commands (actions) are being moved to the new location
+; Old files are linked to the new ones using M98
+
+; 2.1 Copy bedfaultdetection.g to actions - do not migrate (set to sensitive)
+set var.userFilePaths = {"0:/user/bedfaultdetection.g", "0:/sys/user/actions/BedFaultDetection.g"}
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "M570 H2 P60 T50 R5" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.2 Copy bedfinishbehavior.g to actions
+set var.userFilePaths = {"0:/user/bedfinishbehavior.g", "0:/sys/user/actions/BedFinishBehavior.g"}
+if fileexists(var.userFilePaths[0])
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "M140 S0" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.3 Copy BedTempCalibration.g to actions
+set var.userFilePaths = {"0:/user/BedTempCalibration.g", "0:/sys/user/actions/BedTempCalibration.g"}
+if fileexists(var.userFilePaths[0])
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "M308 S2 A""Bed Heater"" P""1.temp1"" Y""thermistor"" T100000 B3950 C1.170000e-8 R2200" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.4 Copy chamberfaultdetection.g to actions
+set var.userFilePaths = {"0:/user/chamberfaultdetection.g", "0:/sys/user/actions/ChamberFaultDetection.g"}
+if fileexists(var.userFilePaths[0])
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "M570 H3 P600 T70 R5 ; Enable Chamber Heater fault detection" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.5 Copy chamberfinishbehavior.g to actions
+set var.userFilePaths = {"0:/user/chamberfinishbehavior.g", "0:/sys/user/actions/ChamberFinishBehavior.g"}
+if fileexists(var.userFilePaths[0])
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "M141 S0       ; turn off chamber heater" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.6 Copy ChamberTempSensor.g to actions
+set var.userFilePaths = {"0:/user/ChamberTempSensor.g", "0:/sys/user/actions/ChamberTempSensor.g"}
+if fileexists(var.userFilePaths[0])
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "M308 S3 A""Chamber Air"" P""1.temp0"" Y""thermistor"" T200000 B3950 R2200 C17.97000e-8" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.7 Copy chamberwait.g to actions - DEPRECATED AND SHOULDN'T BE MIGRATED
+; set var.userFilePaths = {"0:/user/chamberwait.g", "0:/sys/user/actions/ChamberWait.g"}
+; if fileexists(var.userFilePaths[0])
+;   if !fileexists(var.userFilePaths[1])
+;     M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+;     echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+;     echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+;     set var.stats[1] = var.stats[1] + 1
+;   else
+;     echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+;     set var.stats[2] = var.stats[2] + 1
+; else
+;   echo >{var.userFilePaths[1]} "; Chamber wait for resume.g (initial.g handles its own chamber wait + heat soak)" ^ var.varsActionsComments[1]
+;   echo >>{var.userFilePaths[1]} "M116 H2 S10                               ; Wait for bed"
+;   echo >>{var.userFilePaths[1]} "if heat.heaters[3].active > 0"
+;   echo >>{var.userFilePaths[1]} "  M116 H3 S5                              ; Wait for chamber within 5°C tolerance"
+;   echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+;   set var.stats[3] = var.stats[3] + 1
+
+
+; 2.8 Copy eventlogging.g to actions
+set var.userFilePaths = {"0:/user/eventlogging.g", "0:/sys/user/actions/EventLogging.g"}
+if fileexists(var.userFilePaths[0])
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "M929 P""eventlog.txt"" S1 ; EventLogging Enabled" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.9 Copy filamentsensor0.g to actions
+set var.userFilePaths = {"0:/user/filamentsensor0.g", "0:/sys/user/actions/FilamentSensor-0.g"}
+if fileexists(var.userFilePaths[0])
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "M591 P1 C""io8.in"" S1 D0 ; Enable filament sensor 0 monitoring" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.10 Copy filamentsensor1.g to actions
+set var.userFilePaths = {"0:/user/filamentsensor1.g", "0:/sys/user/actions/FilamentSensor-1.g"}
+if fileexists(var.userFilePaths[0])
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "M591 P1 C""io6.in"" S1 D1 ; Enable filament sensor 1 monitoring" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.11 Copy lowerbed.g to actions
+set var.userFilePaths = {"0:/user/lowerbed.g", "0:/sys/user/actions/LowerBed.g"}
+if fileexists(var.userFilePaths[0])
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "" ^ var.varsActionsComments[1]
+  echo >>{var.userFilePaths[1]} "if move.axes[2].machinePosition > 420"
+  echo >>{var.userFilePaths[1]} "  M99"
+  echo >>{var.userFilePaths[1]} "G90  ; absolute positioning"
+  echo >>{var.userFilePaths[1]} "G1 Z420 F5000 ; Move bed to the bottom of print volume"
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.12 Copy networkmode.g to actions
+set var.userFilePaths = {"0:/user/networkmode.g", "0:/sys/user/actions/NetworkMode.g"}
+if fileexists(var.userFilePaths[0])
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "M552 I1 S2 ; Enable WiFi AP Mode" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.13 Copy PIDBedHead.g to actions
+set var.userFilePaths = {"0:/user/PIDBedHead.g", "0:/sys/user/actions/PIDBedHead.g"}
+if fileexists(var.userFilePaths[0])
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "M307 H2 R0.125 K0.072:0.000 D18.2 E1.4 S1.00 B0" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.14 Copy PIDLeftHead.g to actions
+set var.userFilePaths = {"0:/user/PIDLeftHead.g", "0:/sys/user/actions/PIDLeftHead.g"}
+if fileexists(var.userFilePaths[0])
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "M307 H0 R2.055 K0.339:0.000 D11.8 E1.4 S1.00 B0 V24.0" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.15 Copy PIDRightHead.g to actions
+set var.userFilePaths = {"0:/user/PIDRightHead.g", "0:/sys/user/actions/PIDRightHead.g"}
+if fileexists(var.userFilePaths[0])
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "M307 H1 R3.267 K0.456:0.115 D7.9 E1.4 S1.00 B0 V24.0" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.16 Copy powerendbehavior.g to actions - do not migrate
+set var.userFilePaths = {"0:/user/powerendbehavior.g", "0:/sys/user/actions/PowerEndBehavior.g"}
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "; Stay idle after print is finished" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.17 Copy ProbeOffset.g to actions
+set var.userFilePaths = {"0:/user/ProbeOffset.g", "0:/sys/user/actions/ProbeOffset.g"}
+if fileexists(var.userFilePaths[0])
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "G31 P500 X0 Y28.50 Z9.0 ; Set Z probe trigger value, offset and trigger height" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.18 Copy resetzbabystep.g to actions - do not migrate
+set var.userFilePaths = {"0:/sys/resetzbabystep.g", "0:/sys/user/actions/ResetZBabyStep.g"}
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "; do nothing" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.19 Copy retractfinishbehavior.g to actions
+set var.userFilePaths = {"0:/user/retractfinishbehavior.g", "0:/sys/user/actions/RetractFinishBehavior.g"}
+if fileexists(var.userFilePaths[0])
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "; Filament Retraction After Print Mode - Skip Extended Retract | No additional retraction - basic 40mm retract already done in end.g" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.20 Copy stepscal.g to actions - do not migrate
+if !exists(global.stepsCalibration)                              ; ensure global is declared before M98 sets it
+  global stepsCalibration = false
+M98 P"0:/sys/user/variables/StepsCalibration.g"                  ; refresh global.stepsCalibration with migrated value from section 1.9
+set var.userFilePaths = {"0:/user/stepscal.g", "0:/sys/user/actions/StepsCalibration.g"}
+if fileexists(var.userFilePaths[0]) & false ; do not migrate
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "if exists(global.stepscal)"
+    echo >>{var.userFilePaths[0]} "  set global.stepscal = " ^ global.stepsCalibration
+    echo >>{var.userFilePaths[0]} "else"
+    echo >>{var.userFilePaths[0]} "  global stepscal = " ^ global.stepsCalibration
+    echo >>{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "M92 X80 Y80 U80 Z400 E400:400  ; default steps/mm | Default values - will be overwritten by Auto Calibration if enabled" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.21 Copy tooloffset.g to actions
+set var.userFilePaths = {"0:/user/tooloffset.g", "0:/sys/user/actions/ToolOffset.g"}
+if fileexists(var.userFilePaths[0])
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "G10 P1 U1.594997 Y1.106251" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+
+; 2.22 Copy WiFiPass.g to actions
+set var.userFilePaths = {"0:/user/WiFiPass.g", "0:/sys/user/actions/WiFiPass.g"}
+if fileexists(var.userFilePaths[0])
+  if !fileexists(var.userFilePaths[1])
+    M471 S{var.userFilePaths[0]} T{var.userFilePaths[1]} D0
+    echo >{var.userFilePaths[0]} "M98 P""" ^ var.userFilePaths[1] ^ """" ^ var.varsActionsComments[0]
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[0] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[1] = var.stats[1] + 1
+  else
+    echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]       ; Logging
+    set var.stats[2] = var.stats[2] + 1
+else
+  echo >{var.userFilePaths[1]} "; no network is saved" ^ var.varsActionsComments[1]
+  echo >>{var.migrationLogPath} state.time ^ "," ^ var.migrationMessages[1] ^ "," ^ var.userFilePaths[0] ^ "," ^ var.userFilePaths[1]         ; Logging
+  set var.stats[3] = var.stats[3] + 1
+
+echo >>{var.migrationLogPath} state.time ^ ",Migration complete,,"
+
+if var.executionMode == "manual"
+  var displayStats = "Variables migrated: " ^ var.stats[0] ^ "/27<br>Actions migrated: " ^ {var.stats[1] + var.stats[3]} ^ "/22"
+  if var.stats[2] > 0
+    set var.displayStats = var.displayStats ^ "<br>Actions skipped (already migrated): " ^ var.stats[2]
+  if var.stats[3] > 0
+    set var.displayStats = var.displayStats ^ "<br>Fixed missing old actions: " ^ var.stats[3]
+  M291 S1 R"Update complete" P{"Your device has been successfully updated!<br>" ^ var.displayStats}
+
+if var.executionMode == "auto"
+  M98 P"0:/macros/System/Settings/Firmware/Delete Old Files" A1
+  M999 ; restart to load new global variables

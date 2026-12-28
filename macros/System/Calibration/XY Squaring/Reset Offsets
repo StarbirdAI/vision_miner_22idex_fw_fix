@@ -1,0 +1,13 @@
+M98 P"0:/sys/user/variables/XySquareManual.g"
+M98 P"0:/sys/user/variables/XySquareAuto.g"
+M98 P"0:/sys/user/variables/XySquareMode.g"
+
+set global.xySquareManual = 0
+set global.xySquareAuto = 0
+set global.xySquareMode = "manual"
+
+echo >"0:/sys/user/variables/XySquareManual.g" "set global.xySquareManual = 0"
+echo >"0:/sys/user/variables/XySquareAuto.g" "set global.xySquareAuto = 0"
+echo >"0:/sys/user/variables/XySquareMode.g" "set global.xySquareMode = ""manual"""
+
+echo "XY squaring offsets reset to 0.0 mm, mode set to manual"

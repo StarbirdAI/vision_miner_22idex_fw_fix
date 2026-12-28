@@ -1,0 +1,185 @@
+if exists(param.R)
+    echo >"0:/sys/user/actions/NetworkMode.g" "M552 I1 S2 ; Enable WiFi Access Point mode"
+    M99
+    abort
+
+
+; Step 1: Detect current network mode before making changes
+var previousMode = "AP"                     ; Default to AP if no connection exists
+var previousIP = "192.168.0.1"              ; Default AP IP
+
+if network.interfaces[0].actualIP != "0.0.0.0"
+  set var.previousIP = network.interfaces[0].actualIP
+  if network.interfaces[0].actualIP == "192.168.1.50"
+    set var.previousMode = "ETPC"           ; Ethernet to PC mode
+  else
+    set var.previousMode = "ETH"            ; Regular Ethernet mode
+elif network.interfaces[1].actualIP != "0.0.0.0"
+  set var.previousIP = network.interfaces[1].actualIP
+  if network.interfaces[1].actualIP == "192.168.0.1"
+    set var.previousMode = "AP"             ; WiFi Access Point mode
+  else
+    set var.previousMode = "CLIENT"         ; WiFi Client mode
+
+M98 P"0:/sys/user/variables/APName.g"
+
+M291 R"WiFi Access Point Mode" P{"Machine will share " ^ global.APName ^ " WiFi network"} S4 K{"Change & Test Now","Change after restart","Cancel"} F0
+
+if input == 2
+    abort "Script canceled by user"
+
+; If user chose "Change after restart" (input == 1) - just save and exit
+if input == 1
+    M98 P"0:/macros/System/Settings/Network/Enable WiFi - Access Point Mode" R1
+    M291 S1 R"Configuration Saved" P"Access Point mode will be activated on next restart." T5
+    M99
+
+; User chose "Change & Test Now" (input == 0)
+var instructMsg1 = "You will lose connection momentarily.<br>"
+var instructMsg2 = "Connect to WiFi network: " ^ global.APName ^ "<br>"
+var instructMsg3 = "Password: 1234567890<br>"
+var instructMsg4 = "🟡 YELLOW - Testing<br>🟢 GREEN - Success<br>🔴 RED - Failed"
+M291 R"Switching to Access Point Mode" P{var.instructMsg1 ^ var.instructMsg2 ^ var.instructMsg3 ^ var.instructMsg4} S3
+
+M98 P"0:/sys/led/pause.g"                   ; Yellow LED - testing
+
+; Turn off both interfaces first
+M552 I1 S-1                                 ; Turn off WiFi completely
+M552 I0 S0                                  ; Turn off Ethernet
+G4 S2
+
+; Configure and enable Access Point
+M552 I1 S0                                  ; Set WiFi to idle
+G4 S5
+M589 S"22 IDEX" P"1234567890" I192.168.0.1
+G4 S2
+M552 I1 S2                                  ; Enable Access Point mode
+G4 S5
+
+; Wait for Access Point to establish
+while network.interfaces[1].actualIP != "192.168.0.1" && iterations < 20
+    G4 S1                                   ; Wait 1 second per iteration (max 20 seconds)
+
+; Check if connection was successful
+if network.interfaces[1].actualIP == "192.168.0.1"
+    ; Success - Access Point established
+    M98 P"0:/sys/led/end.g"                 ; Green LED for success - keep it on
+    
+    ; Show success message with options
+    var apIP = network.interfaces[1].actualIP
+    var localName = global.APName ^ ".local"
+    var successMsg1 = "✅ Access Point Mode Activated Successfully!<br><br>"
+    var successMsg2 = "Network: " ^ global.APName ^ "<br>"
+    var successMsg3 = "IP Address: " ^ var.apIP ^ "<br>"
+    var successMsg4 = "Local Domain: " ^ var.localName ^ "<br><br>"
+    var successMsg5 = "Would you like to save this mode?"
+    M291 S4 R"Connection Successful" P{var.successMsg1 ^ var.successMsg2 ^ var.successMsg3 ^ var.successMsg4 ^ var.successMsg5} K{"Save Mode","Revert to Previous","Cancel"} F0
+    
+    if input == 0
+        ; User chose "Save Mode" - save configuration
+        M98 P"0:/macros/System/Settings/Network/Enable WiFi - Access Point Mode" R1
+        M291 S1 R"Mode Saved" P"Access Point mode has been saved and will remain active after restart." T5
+        M98 P"0:/sys/led/resetstatus.g"     ; Reset LEDs to white
+        M99
+    elif input == 1
+        ; User chose "Revert to Previous" - restore previous mode
+        ; Turn off WiFi
+        M552 I1 S-1
+        M552 I0 S0
+        G4 S2
+        
+        ; Restore previous mode
+        if var.previousMode == "ETH"
+            M552 I0 S1                      ; Enable Ethernet
+        elif var.previousMode == "CLIENT"
+            M552 I1 S0                      ; Set WiFi to idle
+            G4 S5
+            M552 I1 S1                      ; Enable as client
+        elif var.previousMode == "AP"
+            M552 I1 S0                      ; Set WiFi to idle
+            G4 S5
+            M552 I1 S2                      ; Enable as access point
+        elif var.previousMode == "ETPC"
+            M552 P192.168.1.50 I0 S1
+            M553 P255.255.255.0
+            M554 P192.168.1.1
+        else
+            M552 I1 S0                      ; Set WiFi to idle
+            G4 S5
+            M552 I1 S2                      ; Enable as access point (default)
+        
+        G4 S5
+        
+        ; Wait for previous mode to reconnect and get IP
+        var waitCount = 0
+        while var.waitCount < 30
+            if var.previousMode == "ETH" || var.previousMode == "ETPC"
+                if network.interfaces[0].actualIP != "0.0.0.0"
+                    break
+            else
+                if network.interfaces[1].actualIP != "0.0.0.0"
+                    break
+            G4 S1
+            set var.waitCount = var.waitCount + 1
+        
+        ; Get the restored IP address
+        var restoredIP = var.previousMode == "ETH" || var.previousMode == "ETPC" ? network.interfaces[0].actualIP : network.interfaces[1].actualIP
+        
+        M291 S1 R"Reverted to Previous Mode" P{"Successfully restored previous mode.<br>IP Address: " ^ var.restoredIP} T5
+        M98 P"0:/sys/led/resetstatus.g"     ; Reset LEDs to white
+        M99
+    else
+        ; User chose "Cancel" - stay in new mode but don't save
+        M98 P"0:/sys/led/resetstatus.g"     ; Reset LEDs to white
+        M99
+
+; Failed - restore previous network mode
+M98 P"0:/sys/led/fault.g"                   ; Red LED for failed connection
+
+; Turn off both interfaces first (universal)
+M552 I1 S-1                                 ; Turn off WiFi completely
+M552 I0 S0                                  ; Turn off Ethernet
+G4 S2
+
+; Restore previous mode - only mode-specific enable commands
+if var.previousMode == "ETH"
+    M552 I0 S1                              ; Enable Ethernet
+elif var.previousMode == "CLIENT"
+    M552 I1 S0                              ; Set WiFi to idle
+    G4 S5
+    M552 I1 S1                              ; Enable as client
+elif var.previousMode == "AP"
+    M552 I1 S0                              ; Set WiFi to idle
+    G4 S5
+    M552 I1 S2                              ; Enable as access point
+elif var.previousMode == "ETPC"
+    M552 P192.168.1.50 I0 S1
+    M553 P255.255.255.0
+    M554 P192.168.1.1
+else
+    M552 I1 S0                              ; Set WiFi to idle
+    G4 S5
+    M552 I1 S2                              ; Enable as access point (default)
+
+G4 S5
+
+; Wait for previous mode to reconnect and get active IP
+var waitCount = 0
+while var.waitCount < 30
+    if var.previousMode == "ETH" || var.previousMode == "ETPC"
+        if network.interfaces[0].actualIP != "0.0.0.0"
+            break
+    else
+        if network.interfaces[1].actualIP != "0.0.0.0"
+            break
+    G4 S1
+    set var.waitCount = var.waitCount + 1
+
+; Get the restored IP address
+var restoredIP = var.previousMode == "ETH" || var.previousMode == "ETPC" ? network.interfaces[0].actualIP : network.interfaces[1].actualIP
+if var.restoredIP == "0.0.0.0"
+    set var.restoredIP = var.previousIP     ; Fallback to stored IP if reconnection failed
+
+M291 S2 R"Connection Failed" P{"❌ Access Point mode failed.<br><br>Automatically reverted to previous mode.<br>IP Address: " ^ var.restoredIP}
+
+M98 P"0:/sys/led/resetstatus.g"             ; Reset LEDs to normal

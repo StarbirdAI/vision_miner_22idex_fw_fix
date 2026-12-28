@@ -1,0 +1,8 @@
+M291 P"Select Chamber Temperature Option" R"Chamber Temperature" S4 K{"Keep Temperature", "Disable Chamber Heater"} F1
+
+if input = 0
+  echo >"0:/sys/user/actions/ChamberFinishBehavior.g" "; Please edit contents of macro file"
+  echo "Keep Temperature option was selected"
+elif input = 1
+  echo >"0:/sys/user/actions/ChamberFinishBehavior.g" "M141 S0       ; turn off chamber heater"
+  echo "Disable Chamber Heater option was selected"

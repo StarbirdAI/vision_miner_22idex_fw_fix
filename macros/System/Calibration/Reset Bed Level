@@ -1,0 +1,66 @@
+; A cancelled dialog aborts this macro, so M564 H0 is scoped to each blind Z
+; move below rather than left on for the whole file.
+
+while true
+    M291 J1 R"Move Z Down?" P"Move the Build Plate down unit all 3 motors reach bottom and the bed is leveled, expect to hear grinding noise" S4 K{"Move Z Down","Already at the bottom",}
+    if input = 0
+        M84 Z
+        M913 Z60        ; Reduce Z motor current to 60% for downward movement
+        M564 H0         ; M84 Z above cleared Z homed - allow the blind descent
+        G91
+        G1 Z25 F18000
+        G90
+        M400
+        M564 H1 S1      ; re-arm before the next dialog
+        M913 Z100       ; Restore Z motor current to 100%
+    else
+        break
+
+M564 H0             ; allow the blind Z move
+G91
+G1 Z-25 F18000
+G90
+M564 H1 S1
+
+M291 R"Did all 3 motors move up normally?" P" " S4 K{"Yes","No",}
+if input = 0
+    M291 R"Should machine be homed?" P" " S4 K{"Yes","No",}
+    if input = 0
+        M564 H0         ; allow the blind Z move
+        G91
+        G1 Z-100 F18000
+        G90
+        M564 H1 S1
+        G28
+    else
+else
+    ;move down
+    M564 H0         ; allow the blind Z moves
+    G91
+    G1 Z30 F18000
+    G90
+    G4 S1
+    ;move up with 1.5x Z current
+    var zcurrent = move.axes[2].current
+    M906 Z{var.zcurrent * 1.5}
+    G91
+    G1 Z-25 F18000
+    G90
+    M564 H1 S1
+    M906 Z{var.zcurrent}   ; also waits for the move to finish before the dialog
+    ;ask if moved up, home all if YES
+    M291 R"Did all 3 motors move up normally?" P" " S4 K{"Yes","No",}
+    if input = 0
+        M291 R"Should machine be homed?" P" " S4 K{"Yes","No",}
+        if input = 0
+            M564 H0     ; allow the blind Z move
+            G91
+            G1 Z-100 F18000
+            G90
+            M564 H1 S1
+            G28
+    else
+        M291 R"Z motor alignment should be performed" P"Please check the manual or contact support" S2
+    
+
+M564 H1

@@ -1,0 +1,10 @@
+# Never commit WiFi credentials or machine-specific data
+addwifi.g
+WiFiPass.g
+eventlog.txt
+sys/logs/
+sys/user/
+heightmap.csv
+resurrect.g
+dwc-settings.json
+.DS_Store
