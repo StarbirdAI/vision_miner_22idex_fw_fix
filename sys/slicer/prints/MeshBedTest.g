@@ -25,11 +25,11 @@ set var.tempChamber = input
 M291 R"Cooling" P"Enter part-cooling fan (% 0-100)" S5 L0 H100 F0
 set var.fanSpeed = input / 100.0
 
-var msg1 = "Tool: "^ var.toolId ^ "<br>"
-var msg2 = "Nozzle temperature: " ^ var.nozzleTemp ^ "<br>"
-var msg3 = "Bed temperature: " ^ var.tempBed ^ "<br>"
-var msg4 = "Chamber temperature: " ^ var.tempChamber ^ "<br>"
-var msg5 = "Fan Speed: " ^ floor(var.fanSpeed * 100) ^"%<br>"
+var msg1 = "Tool: "^ var.toolId ^ " | "
+var msg2 = "Nozzle temperature: " ^ var.nozzleTemp ^ " | "
+var msg3 = "Bed temperature: " ^ var.tempBed ^ " | "
+var msg4 = "Chamber temperature: " ^ var.tempChamber ^ " | "
+var msg5 = "Fan Speed: " ^ floor(var.fanSpeed * 100) ^"% | "
 var msg = var.msg1 ^ var.msg2 ^ var.msg3 ^ var.msg4 ^ var.msg5 
 
 M291 R"Start printing with parameters:" P{var.msg} S4 K{"Yes","No"}

@@ -31,7 +31,7 @@ G4 S30
 
 M98 P"0:/sys/led/start_hot.g"
 G1 X-50 U50 Y-150 Z400 F18000
-M291 R"Tighten Nozzles" P"Both nozzles are at target temperature. Tighten each nozzle to 1.5Nm" S4 K{"Nozzles Tightened","Cancel"}
+M291 R"Tighten Nozzles" P"Both nozzles are at target temperature. Tighten each nozzle to 1.5Nm" S4 K{"Done","Cancel"}
 if input == 1
     abort "Test cancelled by user"
 
@@ -44,7 +44,7 @@ M568 P3 S0 R0
 
 ; Purging Bucket Clearance Height Adjustment
 G1 X-190 U190 Y-73
-var msg = "<b>IMPORTANT: Brush Positioning</b><br><br>• Brushes ONLY touch nozzle cone<br>• Position at cone/hex block junction<br>• Do NOT touch hex block<br><br>Ready to test?"
+var msg = "IMPORTANT: Brush Positioning | Brushes ONLY touch nozzle cone | Position at cone/hex block junction | Do NOT touch hex block | Ready to test?"
 M291 R"Adjust Purging Buckets" P{var.msg} S4 K{"Test","Skip","Cancel"}
 if input == 1
     M99

@@ -34,7 +34,7 @@ if var.shouldPause
   elif var.triggeredExtruder == 1
     set var.toolName = "Right Tool (T1)"
   
-  M291 R"Filament Runout Detected" P{"Filament runout detected on " ^ var.toolName ^ "<br><br>Extruder: " ^ var.triggeredExtruder ^ "<br>Active Tool: T" ^ var.currentTool} S1 T0
+  M291 R"Filament Runout Detected" P{"Filament runout detected on " ^ var.toolName ^ " | Extruder: " ^ var.triggeredExtruder ^ " | Active Tool: T" ^ var.currentTool} S1 T0
   set global.filamentError = true
 
   ; Pause the print with filament-error parameter

@@ -6,16 +6,16 @@ G4 S1
 
 M564 H0
 
-M291 R"Move Tools by Hand Test" P"Manually move both tool heads along X, Y, and U axes.<br><br>Check that movement is smooth and without binding.<br><br>Pay attention to any unusual resistance or sounds." S4 K{"Movement was Smooth","Cancel"}
+M291 R"Move Tools by Hand Test" P"Manually move both tool heads along X, Y, and U axes. Check that movement is smooth and without binding. Pay attention to any unusual resistance or sounds." S4 K{"Smooth","Cancel"}
 if input == 1
     abort "Test cancelled by user"
 
-M291 R"Move XYU Axes Manually" P"Manually move both tool heads by hand.<br>Test all axes: X (left tool), U (right tool), and Y (Cross Bar)." S3 X1 Y1 U1
+M291 R"Move XYU Axes Manually" P"Manually move both tool heads by hand. Test all axes: X (left tool), U (right tool), and Y (Cross Bar)." S3 X1 Y1 U1
 
 M302 P0
 
 M564 H0
-M291 R"Z - Motor Connection Test" P"Each motor will move in sequence: Left, Right, Rear" S4 K{"Test","Raise Build Plate","Skip","Cancel"}
+M291 R"Z - Motor Connection Test" P"Each motor will move in sequence: Left, Right, Rear" S4 K{"Test","Raise","Skip","Cancel"}
 if input == 1
     ; Raise Up option - move Z-axis up by 25mm
     M564 H0 ; Ensure movement without homing is allowed
@@ -23,7 +23,7 @@ if input == 1
     G1 Z-25 F18000 ; Move Z-axis up by 25mm (negative Z = up)
     G90 ; Set to absolute positioning
     M400 ; Wait for movement to complete
-    M291 R"Z - Motor Connection Test" P"Z-axis raised by 25mm.<br><br>Each motor will move in sequence: Left, Right, Rear" S4 K{"Test","Skip","Cancel"}
+    M291 R"Z - Motor Connection Test" P"Z-axis raised by 25mm. Each motor will move in sequence: Left, Right, Rear" S4 K{"Test","Skip","Cancel"}
     if input == 1
         M99
     elif input == 2

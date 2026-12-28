@@ -40,12 +40,12 @@ if global.filamentError == true ; If a filament error was detected
 
   if global.filamentBackup != true ; If the filament backup is not enabled
     ; Ask user about the option to run the filament change script
-    M291 R"Filament Runout" P"<p style=""color: red;"">Bed will drop to Z420 in Guided Mode - verify chamber is clear!</p><br>Choose filament change mode:" S4 K{"Guided", "Manual"} F1
+    M291 R"Filament Runout" P"Bed will drop to Z420 in Guided Mode - verify chamber is clear! Choose filament change mode:" S4 K{"Guided", "Manual"} F1
     if input == 0
       M98 P"0:/sys/filament_change.g" A1                                                    ; guided change -- A1 skips duplicate prompt
     else
       ; Ask user permission to lower the bed on configured or custom position when filament runs out
-      M291 R"Lower Bed?" P"Choose how to position the bed before changing filament:" S4 K{"Configured position", "Custom Z position", "Skip"} F0
+      M291 R"Lower Bed?" P"Choose how to position the bed before changing filament:" S4 K{"Preset", "Custom", "Skip"} F0
       if input == 0
         M98 P"0:/sys/user/actions/LowerBed.g"
       elif input == 1

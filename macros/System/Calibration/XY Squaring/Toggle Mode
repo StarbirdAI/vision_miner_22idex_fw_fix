@@ -7,7 +7,7 @@
 
 ; ===== Auto mode not yet available =====
 if !exists(param.R)
-  M291 S2 R"Feature In Development" P"Automatic XY Squaring mode is currently in development.<br><br>Only <b>Manual</b> mode is available at this time. Automatic mode is coming in a future release."
+  M291 S2 R"Feature In Development" P"Automatic XY Squaring mode is currently in development. Only Manual mode is available at this time. Automatic mode is coming in a future release."
   M99                                                        ; exit macro
 
 M98 P"0:/sys/user/variables/XySquareManual.g"
@@ -36,6 +36,6 @@ echo "XY squaring mode set to "^{global.xySquareMode}^", active offset "^{var.ac
 
 ; Prompt user to run Auto Calibration when switching to auto mode (skip if parameter R)
 if global.xySquareMode == "auto" && !exists(param.R)
-  M291 S4 K{"Run Auto Calibration Now", "Skip for Now"} F0 R"Mode Changed to Auto" P"XY Squaring mode has been changed to Auto.<br>To get an accurate value, Auto Calibration is required."
+  M291 S4 K{"Run now", "Skip"} F0 R"Mode Changed to Auto" P"XY Squaring mode has been changed to Auto. To get an accurate value, Auto Calibration is required."
   if input == 0
     M98 P"0:/macros/Auto Calibration"

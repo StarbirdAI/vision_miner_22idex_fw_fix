@@ -9,7 +9,7 @@ var headName = "Left"
 var pidFile = "0:/sys/user/actions/PIDLeftHead.g"
 var logPrefix = "left"
 
-M291 S4 K{"Left Head (T0)","Right Head (T1)","Cancel"} R"PID Tuning - Select Tool" P"Select which hotend to PID tune.<br><br>Do not leave printer unattended."
+M291 S4 K{"Left T0","Right T1","Cancel"} R"PID Tuning - Select Tool" P"Select which hotend to PID tune. Do not leave printer unattended."
 
 if input == 0
   echo "Selected Left Head (T0) for PID tuning"
@@ -29,7 +29,7 @@ var otherHeaterIdx = 1 - var.heaterIdx
 var headTargetTemp = 290     ; Default target temperature for PID tuning (°C)
 
 ; ---- Temperature Selection ----
-M291 S4 K{"Start with 290°C","Custom temperature","Cancel"} R{var.headName ^ " Head PID Tuning"} P"Default target: 290°C"
+M291 S4 K{"290°C","Custom","Cancel"} R{var.headName ^ " Head PID Tuning"} P"Default target: 290°C"
 
 if input == 0
   echo "Starting " ^ var.headName ^ " head PID tuning at default temperature: " ^ var.headTargetTemp ^ "°C"
@@ -48,11 +48,11 @@ if var.headTargetTemp >= 300
     if var.headTargetTemp > 390
         set var.chamberWaitTemp = 90                                                           ; Higher targets need more chamber soak
     var chamberMsg = "Target is " ^ var.headTargetTemp ^ "°C."
-    set var.chamberMsg = var.chamberMsg ^ "<br><br>Chamber heating is <b>recommended</b> for more accurate PID tuning at this temperature."
-    set var.chamberMsg = var.chamberMsg ^ "<br><br>Bed will heat to 160°C and chamber to 100°C."
-    set var.chamberMsg = var.chamberMsg ^ "<br>Tuning starts when chamber reaches " ^ var.chamberWaitTemp ^ "°C."
-    set var.chamberMsg = var.chamberMsg ^ "<br><br>Please CLOSE the front door and lid."
-    M291 S4 K{"Preheat chamber","Skip chamber heating"} F0 R"Chamber Heating Recommended" P{var.chamberMsg}
+    set var.chamberMsg = var.chamberMsg ^ " Chamber heating is recommended for more accurate PID tuning at this temperature."
+    set var.chamberMsg = var.chamberMsg ^ " Bed will heat to 160°C and chamber to 100°C."
+    set var.chamberMsg = var.chamberMsg ^ " Tuning starts when chamber reaches " ^ var.chamberWaitTemp ^ "°C."
+    set var.chamberMsg = var.chamberMsg ^ " Please CLOSE the front door and lid."
+    M291 S4 K{"Preheat","Skip"} F0 R"Chamber Heating Recommended" P{var.chamberMsg}
     if input == 0
         set var.useChamber = true
         echo "User selected: proceed with chamber heating"
@@ -61,38 +61,38 @@ if var.headTargetTemp >= 300
 
 ; ---- Pre-Test Heater Fault Check ----
 var faultFound = false
-var faultMsg = "Heater fault(s) detected before PID tuning:<br><br>"
+var faultMsg = "Heater fault(s) detected before PID tuning: "
 
 if heat.heaters[var.heaterIdx].state == "fault"
     set var.faultFound = true
-    set var.faultMsg = var.faultMsg ^ "• <b>" ^ var.headName ^ " Hotend (H" ^ var.heaterIdx ^ ")</b> is in FAULT state<br>"
+    set var.faultMsg = var.faultMsg ^ "" ^ var.headName ^ " Hotend (H" ^ var.heaterIdx ^ ") is in FAULT state | "
 
 if var.useChamber && heat.heaters[3].state == "fault"
     set var.faultFound = true
-    set var.faultMsg = var.faultMsg ^ "• <b>Chamber Heater (H3)</b> is in FAULT state<br>"
+    set var.faultMsg = var.faultMsg ^ "Chamber Heater (H3) is in FAULT state | "
 
 if var.useChamber && heat.heaters[2].state == "fault"
     set var.faultFound = true
-    set var.faultMsg = var.faultMsg ^ "• <b>Bed Heater (H2)</b> is in FAULT state<br>"                ; Bed fault check — M140 S160 won't heat a faulted bed
+    set var.faultMsg = var.faultMsg ^ "Bed Heater (H2) is in FAULT state | "                ; Bed fault check — M140 S160 won't heat a faulted bed
 
 if var.faultFound
-    set var.faultMsg = var.faultMsg ^ "<br>Reset the fault and continue?"
+    set var.faultMsg = var.faultMsg ^ "Reset the fault and continue?"
     M98 P"0:/sys/led/fault.g"
-    M291 R"Heater Fault Detected" P{var.faultMsg} S4 K{"Reset Faults & Continue","Cancel"}
+    M291 R"Heater Fault Detected" P{var.faultMsg} S4 K{"Reset","Cancel"}
     if input == 0
         M562                                                                                  ; Reset all heater faults
         G4 S2                                                                                 ; Wait for faults to clear
         ; Verify faults are cleared — also check bed (H2) since we heat it for chamber mode
         if heat.heaters[var.heaterIdx].state == "fault" || (var.useChamber && (heat.heaters[2].state == "fault" || heat.heaters[3].state == "fault"))
             M98 P"0:/sys/led/fault.g"
-            M291 R"Fault Reset Failed" P"Heater faults could not be cleared.<br>Check hardware and wiring." S2
+            M291 R"Fault Reset Failed" P"Heater faults could not be cleared. Check hardware and wiring." S2
             M98 P"0:/sys/led/resetstatus.g"
             abort "Heater faults could not be cleared"
         ; Wait 5s and re-check — faults can reappear shortly after reset
         G4 S5
         if heat.heaters[var.heaterIdx].state == "fault" || (var.useChamber && (heat.heaters[2].state == "fault" || heat.heaters[3].state == "fault"))
             M98 P"0:/sys/led/fault.g"
-            M291 R"Fault Reappeared" P"Heater fault reappeared after reset.<br>This indicates a hardware issue.<br>Check wiring and thermistor connections." S2
+            M291 R"Fault Reappeared" P"Heater fault reappeared after reset. This indicates a hardware issue. Check wiring and thermistor connections." S2
             M98 P"0:/sys/led/resetstatus.g"
             abort "Heater fault reappeared after reset"
         M98 P"0:/sys/led/resetstatus.g"
@@ -281,8 +281,8 @@ if var.useChamber
 if heat.heaters[var.heaterIdx].current > var.coolThreshold
     var coolMsg = var.headName ^ " hotend is at " ^ heat.heaters[var.heaterIdx].current ^ "°C."
     set var.coolMsg = var.coolMsg ^ " It needs to cool below " ^ var.coolThreshold ^ "°C for accurate tuning."
-    set var.coolMsg = var.coolMsg ^ "<br><br>Wait for cool down, or skip to start now?"
-    M291 R{var.headName ^ " Head Cool Down"} P{var.coolMsg} S4 K{"Wait for cool down","Skip - start now"}
+    set var.coolMsg = var.coolMsg ^ " Wait for cool down, or skip to start now?"
+    M291 R{var.headName ^ " Head Cool Down"} P{var.coolMsg} S4 K{"Wait","Skip"}
     if input == 0
         M291 R"Cooling Down..." P{"Waiting for " ^ var.headName ^ " hotend to cool below " ^ var.coolThreshold ^ "°C."} S1 T10
         while heat.heaters[var.heaterIdx].current > var.coolThreshold
@@ -309,7 +309,7 @@ if var.useChamber
     G1 X-100 U100 Y0 F6000
     G1 Z350 F600
     M400
-    M291 R"Chamber Pre-Heat" P{"Heating bed to 160°C and chamber to 100°C.<br>Waiting for chamber to reach " ^ var.chamberWaitTemp ^ "°C...<br><br>Ensure front door and lid are closed."} S1 T10
+    M291 R"Chamber Pre-Heat" P{"Heating bed to 160°C and chamber to 100°C. Waiting for chamber to reach " ^ var.chamberWaitTemp ^ "°C... Ensure front door and lid are closed."} S1 T10
     while heat.heaters[3].current < var.chamberWaitTemp
         G4 S1
         set var.elapsed = state.upTime - var.startTime
@@ -345,8 +345,8 @@ M303 T{var.toolIdx} S{var.headTargetTemp} A{var.ambient} F1 Q1
 if result != 0
     M98 P"0:/sys/led/fault.g"
     echo >>{var.logFile} "RESULT: M303 command rejected (result=" ^ result ^ ")"
-    var rejMsg = "PID tuning could not start.<br><br>"
-    set var.rejMsg = var.rejMsg ^ "The M303 command was rejected by the firmware.<br>"
+    var rejMsg = "PID tuning could not start. "
+    set var.rejMsg = var.rejMsg ^ "The M303 command was rejected by the firmware. "
     set var.rejMsg = var.rejMsg ^ "Check that " ^ var.headName ^ " hotend (H" ^ var.heaterIdx ^ ") is properly configured."
     M291 R"PID Tune Failed" P{var.rejMsg} S2
     M98 P"0:/sys/led/resetstatus.g"
@@ -361,8 +361,8 @@ var tuningStarted = (heat.heaters[var.heaterIdx].state == "tuning")
 if !var.tuningStarted
     M98 P"0:/sys/led/fault.g"
     echo >>{var.logFile} "RESULT: Heater never entered tuning state (state=" ^ heat.heaters[var.heaterIdx].state ^ ")"
-    var stateMsg = "PID tuning was accepted but the heater never entered the <b>tuning</b> state.<br><br>"
-    set var.stateMsg = var.stateMsg ^ "Current heater state: <b>" ^ heat.heaters[var.heaterIdx].state ^ "</b><br><br>"
+    var stateMsg = "PID tuning was accepted but the heater never entered the tuning state. "
+    set var.stateMsg = var.stateMsg ^ "Current heater state: " ^ heat.heaters[var.heaterIdx].state ^ " | "
     set var.stateMsg = var.stateMsg ^ "This may indicate a hardware issue or heater fault."
     M291 R"PID Tune Failed" P{var.stateMsg} S2
     if heat.heaters[var.heaterIdx].state == "fault"
@@ -394,23 +394,23 @@ if heat.heaters[var.heaterIdx].state == "fault"
     if heat.heaters[var.heaterIdx].current < (var.headTargetTemp - 20)
         ; Temperature was NOT reached
         echo >>{var.logFile} "RESULT: PID tuning FAILED - target temperature was not reached"
-        var tempMsg = "Auto tune cancelled — <b>target temperature was not reached</b>.<br><br>"
-        set var.tempMsg = var.tempMsg ^ "Target: " ^ var.headTargetTemp ^ "°C | Current: " ^ heat.heaters[var.heaterIdx].current ^ "°C<br><br>"
-        set var.tempMsg = var.tempMsg ^ "<b>Possible causes:</b><br>"
-        set var.tempMsg = var.tempMsg ^ "• Faulty heater cartridge or wiring<br>"
-        set var.tempMsg = var.tempMsg ^ "• Hotend not properly assembled<br>"
-        set var.tempMsg = var.tempMsg ^ "• Thermistor not seated correctly<br>"
-        set var.tempMsg = var.tempMsg ^ "• Ambient temperature too low"
+        var tempMsg = "Auto tune cancelled - target temperature was not reached. "
+        set var.tempMsg = var.tempMsg ^ "Target: " ^ var.headTargetTemp ^ "°C | Current: " ^ heat.heaters[var.heaterIdx].current ^ "°C | "
+        set var.tempMsg = var.tempMsg ^ "Possible causes: "
+        set var.tempMsg = var.tempMsg ^ "Faulty heater cartridge or wiring | "
+        set var.tempMsg = var.tempMsg ^ "Hotend not properly assembled | "
+        set var.tempMsg = var.tempMsg ^ "Thermistor not seated correctly | "
+        set var.tempMsg = var.tempMsg ^ "Ambient temperature too low"
         M291 R"PID Tune Failed" P{var.tempMsg} S2
     else
         ; Temperature WAS reached, but tuning still failed
         echo >>{var.logFile} "RESULT: PID tuning FAILED - heater fault (temperature was reached)"
-        var hwMsg = "PID tuning <b>failed</b> — the " ^ var.headName ^ " heater entered a fault state.<br><br>"
-        set var.hwMsg = var.hwMsg ^ "The target (" ^ var.headTargetTemp ^ "°C) was reached, but tuning could not complete.<br><br>"
-        set var.hwMsg = var.hwMsg ^ "<b>Possible causes:</b><br>"
-        set var.hwMsg = var.hwMsg ^ "• Temperature oscillation too large<br>"
-        set var.hwMsg = var.hwMsg ^ "• Unstable thermistor connection<br>"
-        set var.hwMsg = var.hwMsg ^ "• Electrical interference or loose wiring"
+        var hwMsg = "PID tuning failed - the " ^ var.headName ^ " heater entered a fault state. "
+        set var.hwMsg = var.hwMsg ^ "The target (" ^ var.headTargetTemp ^ "°C) was reached, but tuning could not complete. "
+        set var.hwMsg = var.hwMsg ^ "Possible causes: "
+        set var.hwMsg = var.hwMsg ^ "Temperature oscillation too large | "
+        set var.hwMsg = var.hwMsg ^ "Unstable thermistor connection | "
+        set var.hwMsg = var.hwMsg ^ "Electrical interference or loose wiring"
         M291 R"PID Tune Failed" P{var.hwMsg} S2
     M562                                                                                  ; Reset heater faults
     M98 P"0:/sys/led/resetstatus.g"
@@ -423,8 +423,8 @@ if heat.heaters[var.heaterIdx].model.heatingRate == var.oldHeatingRate && heat.h
     ; Model params didn't change — tuning may not have completed properly
     M98 P"0:/sys/led/fault.g"
     echo >>{var.logFile} "RESULT: PID tuning FAILED - model parameters unchanged"
-    var noChangeMsg = "PID tuning completed without errors, but the heater model parameters <b>did not change</b>.<br><br>"
-    set var.noChangeMsg = var.noChangeMsg ^ "This may indicate that tuning did not produce valid results.<br><br>"
+    var noChangeMsg = "PID tuning completed without errors, but the heater model parameters did not change. "
+    set var.noChangeMsg = var.noChangeMsg ^ "This may indicate that tuning did not produce valid results. "
     set var.noChangeMsg = var.noChangeMsg ^ "Consider retrying with different settings."
     M291 R"PID Tune Warning" P{var.noChangeMsg} S2
     M98 P"0:/sys/led/resetstatus.g"
@@ -466,11 +466,11 @@ echo "Bed and chamber heaters turned off after PID tuning"
 M98 P"0:/sys/led/end.g"
 
 ; Build old vs new comparison message
-var okMsg = "<b>" ^ var.headName ^ "-head PID tuning complete!</b><br><br>"
-set var.okMsg = var.okMsg ^ "<b>Old values:</b><br>"
+var okMsg = "" ^ var.headName ^ "-head PID tuning complete! "
+set var.okMsg = var.okMsg ^ "Old values: "
 set var.okMsg = var.okMsg ^ "R" ^ var.oldHeatingRate ^ " K" ^ var.oldCoolingRate
-set var.okMsg = var.okMsg ^ " D" ^ var.oldDeadTime ^ " E" ^ var.oldCoolingExp ^ "<br><br>"
-set var.okMsg = var.okMsg ^ "<b>New values:</b><br>"
+set var.okMsg = var.okMsg ^ " D" ^ var.oldDeadTime ^ " E" ^ var.oldCoolingExp ^ " | "
+set var.okMsg = var.okMsg ^ "New values: "
 set var.okMsg = var.okMsg ^ "R" ^ var.rr ^ " K" ^ var.kk1
 set var.okMsg = var.okMsg ^ " D" ^ var.dd ^ " E" ^ var.ee
 M291 R"PID Tune Complete" P{var.okMsg} S2

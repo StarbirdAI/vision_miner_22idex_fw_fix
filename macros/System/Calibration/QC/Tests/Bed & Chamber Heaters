@@ -30,7 +30,7 @@ if heat.heaters[2].current > var.Bed_Min_Temp
 
 M292
 
-M291 R"Remove the Build Plate" P"Remove the build plate before starting the bed heater test to prevent false readings." S4 K{"Plate Removed","Cancel"}
+M291 R"Remove the Build Plate" P"Remove the build plate before starting the bed heater test to prevent false readings." S4 K{"Removed","Cancel"}
 if input == 1
     abort "Test cancelled by user"
 
@@ -59,7 +59,7 @@ while heat.heaters[2].current < var.Bed_Target_Temp
   if var.Bed_Elapsed_Time > var.Bed_Max_Wait_Time
     M140 S0 R0
     M98 P"0:/sys/led/fault.g"
-    M291 R"Bed Heater Test Failed" P{"Bed Heater failed to reach target temperature within " ^{var.Bed_Max_Wait_Time}^ " seconds.<br><br>Test aborted. Please check the bed heater."} S2
+    M291 R"Bed Heater Test Failed" P{"Bed Heater failed to reach target temperature within " ^{var.Bed_Max_Wait_Time}^ " seconds. Test aborted. Please check the bed heater."} S2
     M98 P"0:/sys/led/resetstatus.g"
     abort "Error: Bed Heater failed to heat up within maximum time"
   
@@ -74,15 +74,15 @@ var Bed_Heat_Time = state.time - var.Bed_Start_Time                             
 if var.Bed_Heat_Time <= var.Bed_Warning_Time
   ; Normal heating time - PASS
   M98 P"0:/sys/led/end.g"
-  var passMsg = "Bed Heater Test completed successfully!<br><br>Heating time: " ^ var.Bed_Heat_Time ^ " seconds<br>Average normal time: 60-70 seconds<br>Maximum allowed: " ^ var.Bed_Warning_Time ^ " seconds"
+  var passMsg = "Bed Heater Test completed successfully! Heating time: " ^ var.Bed_Heat_Time ^ " seconds | Average normal time: 60-70 seconds | Maximum allowed: " ^ var.Bed_Warning_Time ^ " seconds"
   M291 R"Bed Heater Test Passed" P{var.passMsg} S2
   M98 P"0:/sys/led/resetstatus.g"
 else
   ; Heating took longer than warning threshold but completed
   M98 P"0:/sys/led/fault.g"
-  var warnMsg = "Bed Heater heated up but took longer than expected.<br><br>Heating time: " ^ var.Bed_Heat_Time ^ " seconds"
-  set var.warnMsg = var.warnMsg ^ "<br>Average normal time: 60-70 seconds<br>Maximum allowed: " ^ var.Bed_Warning_Time ^ " seconds"
-  set var.warnMsg = var.warnMsg ^ "<br><br><b>Please check bed heater performance.</b>"
+  var warnMsg = "Bed Heater heated up but took longer than expected. Heating time: " ^ var.Bed_Heat_Time ^ " seconds"
+  set var.warnMsg = var.warnMsg ^ " | Average normal time: 60-70 seconds | Maximum allowed: " ^ var.Bed_Warning_Time ^ " seconds"
+  set var.warnMsg = var.warnMsg ^ " | Please check bed heater performance."
   M291 R"Bed Heater Test Warning" P{var.warnMsg} S2
   M98 P"0:/sys/led/resetstatus.g"
 
@@ -106,7 +106,7 @@ var ChamberHeater_Max_Heat_Time = 30                                            
 ; Check if the Chamber is cold enough
 if sensors.analog[4].lastReading > var.ChamberHeater_Min_Temp
   M98 P"0:/sys/led/fault.g"
-  M291 R"Chamber Heater Test" P"Chamber heater is currently above safe testing temperature. Waiting for cooldown..." S4 K{"Cooling...","Cancel"}
+  M291 R"Chamber Heater Test" P"Chamber heater is currently above safe testing temperature. Waiting for cooldown..." S4 K{"Wait","Cancel"}
   if input == 1
       abort "Test cancelled by user"
   while sensors.analog[4].lastReading > var.ChamberHeater_Min_Temp
@@ -119,7 +119,7 @@ var ChamberHeater_Start_Temp = sensors.analog[4].lastReading                    
 var ChamberHeater_Start_Time = state.time                                                   ; Save the current time
 var ChamberHeater_Target_Temp = var.ChamberHeater_Start_Temp + var.ChamberHeater_Raise_Temp ; Calculate the target temperature
 
-M291 R"Chamber Heater Test" P"Chamber heater is heating up.<br><br>LEDs will turn:<br>• <b>Green</b> when target temperature is reached (test passed)<br>• <b>Red</b> if heating takes too long (test failed)" S1 T0
+M291 R"Chamber Heater Test" P"Chamber heater is heating up. LEDs will turn: Green when target temperature is reached (test passed) | Red if heating takes too long (test failed)" S1 T0
 M141 S100 R100                                                                              ; Set the Chamber temperature to the target temperature
 M98 P"0:/sys/led/start_cold.g"                                                              ; LED Signalize preheating
 
@@ -135,7 +135,7 @@ M98 P"0:/sys/led/end.g"                                                         
 var ChamberHeater_Heat_Time = state.time - var.ChamberHeater_Start_Time                     ; Calculate the time it took to heat up the Chamber
 
 M292
-M291 R"Test Complete" P{"Chamber Heater Test completed!<br>Chamber Heater took "^{var.ChamberHeater_Heat_Time}^ " seconds to heat up"} S3
+M291 R"Test Complete" P{"Chamber Heater Test completed! Chamber Heater took "^{var.ChamberHeater_Heat_Time}^ " seconds to heat up"} S3
 
 if var.ChamberHeater_Heat_Time > var.ChamberHeater_Max_Heat_Time
   M98 P"0:/sys/led/fault.g"
@@ -151,13 +151,13 @@ M98 P"0:/sys/led/resetstatus.g"
 M106 P4 H4 S1 B1 T300                                                                       ; Turn OFF Chamber Main Fan
 M106 P7 H3 S1 B0 T300                                                                       ; Turn OFF Hepa
 
-M291 R"Chamber Fan Test" P"Confirm that Chamber Heater Fan is NOT spinning." S4 K{"Fan is OFF","Cancel"}
+M291 R"Chamber Fan Test" P"Confirm that Chamber Heater Fan is NOT spinning." S4 K{"Off","Cancel"}
 if input == 1
     abort "Test cancelled by user"
 M106 P4 H4 S1 B1 T0                                                                         ; Turn ON Chamber Main Fan
 M106 P7 H3 S1 B0 T300                                                                       ; Turn OFF Hepa
 
-M291 R"Main Chamber Fan Test" P"Is the Main Chamber Fan spinning?" S4 K{"Fan is Spinning","No"}
+M291 R"Main Chamber Fan Test" P"Is the Main Chamber Fan spinning?" S4 K{"Yes","No"}
 if input == 1
   abort "Error: Main Chamber Fan didn`t work."
 
@@ -169,7 +169,7 @@ M106 P7 S0 H-1                                                                  
 G4 S2                                                                                       ; Wait 2 seconds for fan to stop
 if fans[7].rpm != 0
   M292                                                                                      ; Close previous notification
-  M291 R"Error" P{"HEPA Fan should be at 0 RPM but reports " ^ fans[7].rpm ^ " RPM<br>Check fan wiring or controller."} S1 T0
+  M291 R"Error" P{"HEPA Fan should be at 0 RPM but reports " ^ fans[7].rpm ^ " RPM | Check fan wiring or controller."} S1 T0
   abort "Error: HEPA Fan not at 0 RPM when OFF."
 
 ; Turn ON HEPA and verify RPM after 10 seconds
@@ -180,7 +180,7 @@ G4 S10                                                                          
 
 if fans[7].rpm <= 500
   M292                                                                                      ; Close previous notification
-  M291 R"Error" P{"HEPA Fan RPM is " ^ fans[7].rpm ^ " which is below 500 RPM minimum<br>Expected: >500 RPM<br>Check fan operation."} S1 T0
+  M291 R"Error" P{"HEPA Fan RPM is " ^ fans[7].rpm ^ " which is below 500 RPM minimum | Expected: >500 RPM | Check fan operation."} S1 T0
   M106 P4 H4 T80 S1 B1                                                                      ; Restore Chamber Main Fan
   M106 P7 H3 T35:90 L0.2 S1 B0                                                              ; Restore Hepa
   abort "Error: HEPA Fan RPM too low."

@@ -5,7 +5,7 @@
 ; Yellow LED = test in progress | Green = passed | Red = failed
 
 ; ---- Introduction ----
-M291 R"HEPA Fan Test" P"The HEPA fan will be tested at different speeds.<br>The test takes approximately 1 minute." S4 K{"Start Test","Cancel"}
+M291 R"HEPA Fan Test" P"The HEPA fan will be tested at different speeds. The test takes approximately 1 minute." S4 K{"Start","Cancel"}
 if input == 1
   abort "HEPA fan test cancelled by user"
 
@@ -132,18 +132,18 @@ M106 P7 H3 T35:90 L0.2 X{global.hepaFan}
 if var.testPassed
   ; ---- PASSED ----
   M98 P"0:/sys/led/end.g"                                                                    ; Green LED
-  M291 R"HEPA Fan Test" P"HEPA fan test <b>PASSED</b>." S2
+  M291 R"HEPA Fan Test" P"HEPA fan test PASSED." S2
 else
   ; ---- FAILED ----
   M98 P"0:/sys/led/fault.g"                                                                  ; Red LED
-  var failMsg = "HEPA fan test <b>FAILED</b>.<br><br>"
-  set var.failMsg = var.failMsg ^ "<b>Measured RPM:</b><br>"
-  set var.failMsg = var.failMsg ^ "• 25%: " ^ var.rpm25 ^ " RPM<br>"
-  set var.failMsg = var.failMsg ^ "• 50%: " ^ var.rpm50 ^ " RPM<br>"
-  set var.failMsg = var.failMsg ^ "• 75%: " ^ var.rpm75 ^ " RPM<br>"
-  set var.failMsg = var.failMsg ^ "• 100%: " ^ var.rpm100 ^ " RPM<br><br>"
-  set var.failMsg = var.failMsg ^ "Log: /sys/logs/hepa_fan_test_log.csv<br>"
-  set var.failMsg = var.failMsg ^ "Please contact <b>support</b> and send<br>them the log file."
+  var failMsg = "HEPA fan test FAILED. "
+  set var.failMsg = var.failMsg ^ "Measured RPM: "
+  set var.failMsg = var.failMsg ^ "25%: " ^ var.rpm25 ^ " RPM | "
+  set var.failMsg = var.failMsg ^ "50%: " ^ var.rpm50 ^ " RPM | "
+  set var.failMsg = var.failMsg ^ "75%: " ^ var.rpm75 ^ " RPM | "
+  set var.failMsg = var.failMsg ^ "100%: " ^ var.rpm100 ^ " RPM | "
+  set var.failMsg = var.failMsg ^ "Log: /sys/logs/hepa_fan_test_log.csv | "
+  set var.failMsg = var.failMsg ^ "Please contact support and send them the log file."
   M291 R"HEPA Fan Test" P{var.failMsg} S2
 
 ; ---- Restore White LED ----

@@ -1,4 +1,4 @@
-M291 S5 J1 F60 L0 H100 R"Set Hepa Fan Speed in %" P"Recommended values: 50–80%."
+M291 S5 J1 F60 L0 H100 R"Set Hepa Fan Speed in %" P"Recommended values: 50-80%."
 var speed = floor(255 * input / 100)
 set global.hepaFan = var.speed
 echo >"0:/sys/user/variables/HepaFan.g" "set global.hepaFan = "^{var.speed}

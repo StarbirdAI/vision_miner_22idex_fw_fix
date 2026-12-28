@@ -38,10 +38,10 @@ if var.case == "default"
   else
     set global.testPrintHepaCountCheck = 0
 
-  var msg1 = "Tool: "^ var.toolId ^ "<br>"
-  var msg2 = "Nozzle temperature: " ^ var.nozzleTemp ^ "<br>"
-  var msg3 = "Bed temperature: " ^ var.tempBed ^ "<br>"
-  var msg4 = "Chamber temperature: " ^ var.tempChamber ^ "<br>"
+  var msg1 = "Tool: "^ var.toolId ^ " | "
+  var msg2 = "Nozzle temperature: " ^ var.nozzleTemp ^ " | "
+  var msg3 = "Bed temperature: " ^ var.tempBed ^ " | "
+  var msg4 = "Chamber temperature: " ^ var.tempChamber ^ " | "
   ; var msg5 = "Fan Speed: " ^ floor(var.fanSpeed * 100) ^"%<br>"
   var msg = var.msg1 ^ var.msg2 ^ var.msg3 ^ var.msg4; ^ var.msg5 
 

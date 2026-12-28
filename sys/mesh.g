@@ -58,12 +58,12 @@ if result != 0
 if move.compensation.meshDeviation != null && move.compensation.meshDeviation.deviation > 1
   echo "Warning: Mesh Compensation is too high"
 
-  var msg0 = "<h2><p style=""color: red;"">Warning<br>Bed Mesh Too High</p></h2>"
+  var msg0 = "Warning | Bed Mesh Too High"
   var msg1 = "Bed mesh compensation is unusually high. The bed is not level/flat enough for safe automatic correction."
   var msg2 = "Continuing may cause poor first layer or nozzle and plate DAMAGE"
   echo >>"0:/sys/eventlog.txt" "Mesh Compensation is too high"
 
-  M291 P{var.msg0 ^ var.msg1 ^ var.msg2} S4 K{"Cancel Print","Continue Anyway"} F0
+  M291 P{var.msg0 ^ var.msg1 ^ var.msg2} S4 K{"Abort","Continue"} F0
   if input == 0
     abort "Print cancelled: bed mesh compensation is too high"
   

@@ -6,10 +6,10 @@ if input == 1
 elif input == 2
     abort "Test cancelled by user"
 
-M291 R"True Bed Leveling Test" P"Please adjust the bed position manually. After pressing “OK,” homing Z will start." S2
+M291 R"True Bed Leveling Test" P"Please adjust the bed position manually. After pressing ''OK,'' homing Z will start." S2
 G28
 
-M291 R"Z - Axis Lubracation" P"Do you want to lubricate the Z-Axis?<br>Press and hold X or U endtop to stop" S4 K{"Start","Skip","Cancel"}
+M291 R"Z - Axis Lubracation" P"Do you want to lubricate the Z-Axis? Press and hold X or U endtop to stop" S4 K{"Start","Skip","Cancel"}
 if input == 1
     M99
 elif input == 2
@@ -25,7 +25,7 @@ G90
 G1 X-999 U999 Y0 F18000
 
 G1 Z450 F18000
-M291 R"Z - Axis Lubrication" P"Apply lubricant to the lead screw now.<br><br><b>To stop oscillation:</b> Press and hold X or U endstop" S4 K{"Start Z Lubrication","Cancel"}
+M291 R"Z - Axis Lubrication" P"Apply lubricant to the lead screw now. To stop oscillation: Press and hold X or U endstop" S4 K{"Start","Cancel"}
 if input == 1
     abort "Test cancelled by user"
 M400

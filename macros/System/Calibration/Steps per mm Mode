@@ -16,7 +16,7 @@ if !exists(param.R)
   echo >{var.filePathAction} "M92 X80 Y80 U80 Z400 E400:400  ; default steps/mm (calibration disabled) ; Default values - will be overwritten by Auto Calibration if enabled"
   
   M92 X80 Y80 U80 Z400 E400:400                              ; apply default steps/mm
-  M291 S2 R"Feature Not Available" P"Unfortunately, this feature is not available yet.<br><br>It will be available in a future release."
+  M291 S2 R"Feature Not Available" P"Unfortunately, this feature is not available yet. It will be available in a future release."
   M99                                                        ; exit macro
 
 ; ===== Load global variables =====
@@ -39,7 +39,7 @@ if var.newState == false
   
   ; ===== Notify user that calibration is disabled (skip if parameter R) =====
   if !exists(param.R)
-    M291 S1 T0 R"Steps/mm Calibration Disabled" P"Steps/mm calibration is now <b>DISABLED</b>.<br><br>Default values (X80 Y80 U80) will be used."
+    M291 S1 T0 R"Steps/mm Calibration Disabled" P"Steps/mm calibration is now DISABLED. Default values (X80 Y80 U80) will be used."
 else
   ; ===== Calibration ENABLED - Write placeholder (will be updated by Auto Calibration) =====
   echo >{var.filePathAction} "M92 X80 Y80 U80 Z400 E400:400  ; default values - run Auto Calibration to update"
@@ -47,7 +47,7 @@ else
   
   ; ===== Prompt user to run Auto Calibration (skip if parameter R) =====
   if !exists(param.R)
-    M291 S4 K{"Run Auto Calibration Now", "Skip for Now"} F0 R"Steps/mm Calibration Enabled" P"Steps/mm calibration is now <b>ENABLED</b>.<br><br>Run Auto Calibration to measure and apply corrected values."
+    M291 S4 K{"Run now", "Skip"} F0 R"Steps/mm Calibration Enabled" P"Steps/mm calibration is now ENABLED. Run Auto Calibration to measure and apply corrected values."
     
     if input == 0
       ; User chose to run Auto Calibration now

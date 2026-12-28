@@ -7,18 +7,18 @@ M568 P3 R0 S0
 
 ; ========================== T0 CONNECTION ==========================
 
-M291 R"Left Tool (T0) Test" P"This test will verify Left Tool (T0) connections:<br><br>- Part Cooling Fan<br>- Hotend Fan<br>- Heater<br>- Thermistor<br>- Extruder Motor" S4 K{"Start Test","Skip","Cancel"}
+M291 R"Left Tool (T0) Test" P"This test will verify Left Tool (T0) connections: Part Cooling Fan | Hotend Fan | Heater | Thermistor | Extruder Motor" S4 K{"Start","Skip","Cancel"}
 if input == 0
   
   ; ///// T0 Fans Test /////
   M106 P3 S0
   M106 P2 H0 S1 B0 T300
-  M291 R"T0 Fans Test" P"Confirm that both Tool 0 fans are NOT spinning." S4 K{"T0 Fans OFF","Cancel"}
+  M291 R"T0 Fans Test" P"Confirm that both Tool 0 fans are NOT spinning." S4 K{"Both off","Cancel"}
   if input == 1
     abort "Test cancelled by user"
 
   M106 P3 S1
-  M291 R"T0 Part Cooling Fan Test" P"Confirm that the Tool 0 Part Cooling Fan is spinning." S4 K{"T0 PCF Spinning","Cancel"}
+  M291 R"T0 Part Cooling Fan Test" P"Confirm that the Tool 0 Part Cooling Fan is spinning." S4 K{"Spinning","Cancel"}
   if input == 1
     abort "Test cancelled by user"
 
@@ -26,7 +26,7 @@ if input == 0
 
   M106 P3 S0
   M106 P2 H1 S1 B0 T0
-  M291 R"T0 Hotend Fan Test" P"Confirm that the Tool 0 Hotend Fan is spinning." S4 K{"T0 Hotend Fan ON","Cancel"}
+  M291 R"T0 Hotend Fan Test" P"Confirm that the Tool 0 Hotend Fan is spinning." S4 K{"Spinning","Cancel"}
 
   if input == 1
     M106 P3 S0
@@ -48,7 +48,7 @@ if input == 0
   var T0_Raise_Temp = 30                                                                          ; Raise the temperature
   var T0_Max_Heat_Time = 60                                                                       ; Maximum time to heat up the T0 Heater
 
-  M291 R"T0 Heater Test" P"Place your hand near Tool 0 heater block to feel warmth during heating test." S4 K{"Start Test","Skip","Cancel"}
+  M291 R"T0 Heater Test" P"Place your hand near Tool 0 heater block to feel warmth during heating test." S4 K{"Start","Skip","Cancel"}
   if input == 2
     abort "Test cancelled by user"
 
@@ -87,7 +87,7 @@ if input == 0
     M98 P"0:/sys/led/resetstatus.g"
 
     ; Touch Verification - Confirm user felt heat
-    M291 R"T0 Heat Verification" P"Did you feel heat from the Left Tool (Tool 0) heater block?" S4 K{"Left Tool is Hot","Left Tool NOT Hot","Cancel"}
+    M291 R"T0 Heat Verification" P"Did you feel heat from the Left Tool (Tool 0) heater block?" S4 K{"Hot","Not hot","Cancel"}
     if input == 1
       M98 P"0:/sys/led/fault.g"
       abort "Error: Left Tool (Tool 0) did not heat properly - user did not feel heat"
@@ -97,7 +97,7 @@ if input == 0
 
   ; ///// T0 Extruder Motor Direction Test /////
   while true
-    M291 R"Left Tool (T0) Extruder Motor Direction Test" P"Ensure filament is completely removed from Left Tool extruder.<br><br>Gears should spin UPWARDS ↑ during test." S4 K{"Filament Removed - Start","Skip Test","Cancel"}
+    M291 R"Left Tool (T0) Extruder Motor Direction Test" P"Ensure filament is completely removed from Left Tool extruder. Gears should spin UPWARDS during test." S4 K{"Start","Skip","Cancel"}
     if input == 0
       M302 P1 ; Allow cold extrudes
       T0 P0
@@ -126,18 +126,18 @@ if input == 0
 
 ; ========================== T1 CONNECTION ==========================
 
-M291 R"Right Tool (T1) Test" P"This test will verify Right Tool (T1) connections:<br><br>- Part Cooling Fan<br>- Hotend Fan<br>- Heater<br>- Thermistor<br>- Extruder Motor" S4 K{"Start Test","Skip","Cancel"}
+M291 R"Right Tool (T1) Test" P"This test will verify Right Tool (T1) connections: Part Cooling Fan | Hotend Fan | Heater | Thermistor | Extruder Motor" S4 K{"Start","Skip","Cancel"}
 if input == 0
 
   ; ///// T1 Fans Test /////
   M106 P1 S0
   M106 P0 H1 S1 B0 T300
-  M291 R"T1 Fans Test" P"Confirm that both Tool 1 fans are NOT spinning." S4 K{"T1 Fans OFF","Cancel"}
+  M291 R"T1 Fans Test" P"Confirm that both Tool 1 fans are NOT spinning." S4 K{"Both off","Cancel"}
   if input == 1
     abort "Test cancelled by user"
 
   M106 P1 S1
-  M291 R"T1 Part Cooling Fan Test" P"Confirm that the Tool 1 Part Cooling Fan is spinning." S4 K{"T1 PCF Spinning","Cancel"}
+  M291 R"T1 Part Cooling Fan Test" P"Confirm that the Tool 1 Part Cooling Fan is spinning." S4 K{"Spinning","Cancel"}
   if input == 1
     abort "Test cancelled by user"
 
@@ -146,7 +146,7 @@ if input == 0
 
   M106 P1 S0
   M106 P0 H1 S1 B0 T0
-  M291 R"T1 Hotend Fan Test" P"Confirm that the Tool 1 Hotend Fan is spinning." S4 K{"T1 Hotend Fan ON","Cancel"}
+  M291 R"T1 Hotend Fan Test" P"Confirm that the Tool 1 Hotend Fan is spinning." S4 K{"Spinning","Cancel"}
 
   if input == 1
     M106 P1 S0
@@ -168,7 +168,7 @@ if input == 0
   var T1_Raise_Temp = 30                                                                        ; Temperature increase
   var T1_Max_Heat_Time = 60                                                                     ; Maximum heating time
 
-  M291 R"T1 Heater Test" P"Place your hand near Tool 1 heater block to feel warmth during heating test." S4 K{"Start Test","Skip","Cancel"}
+  M291 R"T1 Heater Test" P"Place your hand near Tool 1 heater block to feel warmth during heating test." S4 K{"Start","Skip","Cancel"}
   if input == 2
     abort "Test cancelled by user"
 
@@ -208,7 +208,7 @@ if input == 0
     M98 P"0:/sys/led/resetstatus.g"
 
     ; Touch Verification - Confirm user felt heat
-    M291 R"T1 Heat Verification" P"Did you feel heat from the Right Tool (Tool 1) heater block?" S4 K{"Right Tool is Hot","Right Tool NOT Hot","Cancel"}
+    M291 R"T1 Heat Verification" P"Did you feel heat from the Right Tool (Tool 1) heater block?" S4 K{"Hot","Not hot","Cancel"}
     if input == 1
       M98 P"0:/sys/led/fault.g"
       abort "Error: Right Tool (Tool 1) did not heat properly - user did not feel heat"
@@ -218,7 +218,7 @@ if input == 0
 
     ; ///// T1 Extruder Motor Direction Test /////
   while true
-    M291 R"Right Tool (T1) Extruder Motor Direction Test" P"Ensure filament is completely removed from Right Tool extruder.<br><br>Gears should spin UPWARDS ↑ during test." S4 K{"Filament Removed - Start","Skip Test","Cancel"}
+    M291 R"Right Tool (T1) Extruder Motor Direction Test" P"Ensure filament is completely removed from Right Tool extruder. Gears should spin UPWARDS during test." S4 K{"Start","Skip","Cancel"}
     if input == 0
       M302 P1 ; Allow cold extrudes
       T1 P0

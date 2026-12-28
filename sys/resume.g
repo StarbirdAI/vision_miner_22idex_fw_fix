@@ -125,7 +125,7 @@ if heat.heaters[3].active > 0
     var msg1 = "Skip chamber heating wait? Otherwise the machine will wait for "
     var msg2 = "the chamber to reach set temperature before resuming a print."
 
-    M291 R"Chamber Wait" P{var.msg1 ^ var.msg2} S4 K{"Wait", "Don't Wait"} F0
+    M291 R"Chamber Wait" P{var.msg1 ^ var.msg2} S4 K{"Wait", "No wait"} F0
 
     if input == 1
       set var.waitForChamber = false

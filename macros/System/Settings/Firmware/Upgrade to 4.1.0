@@ -912,12 +912,12 @@ else
 echo >>{var.migrationLogPath} state.time ^ ",Migration complete,,"
 
 if var.executionMode == "manual"
-  var displayStats = "Variables migrated: " ^ var.stats[0] ^ "/27<br>Actions migrated: " ^ {var.stats[1] + var.stats[3]} ^ "/22"
+  var displayStats = "Variables migrated: " ^ var.stats[0] ^ "/27 | Actions migrated: " ^ {var.stats[1] + var.stats[3]} ^ "/22"
   if var.stats[2] > 0
-    set var.displayStats = var.displayStats ^ "<br>Actions skipped (already migrated): " ^ var.stats[2]
+    set var.displayStats = var.displayStats ^ " | Actions skipped (already migrated): " ^ var.stats[2]
   if var.stats[3] > 0
-    set var.displayStats = var.displayStats ^ "<br>Fixed missing old actions: " ^ var.stats[3]
-  M291 S1 R"Update complete" P{"Your device has been successfully updated!<br>" ^ var.displayStats}
+    set var.displayStats = var.displayStats ^ " | Fixed missing old actions: " ^ var.stats[3]
+  M291 S1 R"Update complete" P{"Your device has been successfully updated! " ^ var.displayStats}
 
 if var.executionMode == "auto"
   M98 P"0:/macros/System/Settings/Firmware/Delete Old Files" A1

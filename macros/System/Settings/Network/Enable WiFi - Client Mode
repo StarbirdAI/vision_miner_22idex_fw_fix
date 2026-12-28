@@ -23,7 +23,7 @@ elif network.interfaces[1].actualIP != "0.0.0.0"
 
 M98 P"0:/sys/user/variables/APName.g"
 
-M291 R"WiFi Client Mode" P"Connect to a previously configured WiFi network" S4 K{"Change & Reconnect Now","Change after restart","Cancel"} F0
+M291 R"WiFi Client Mode" P"Join the saved WiFi network now, or later at the next restart?" S4 K{"Now","Later","Cancel"} F0
 
 if input == 2
     abort "Script canceled by user"
@@ -36,8 +36,8 @@ if input == 1
     abort
 
 ; User chose "Change & Reconnect Now" (input == 0)
-var instructMsg1 = "You will lose connection momentarily.<br>"
-var instructMsg2 = "🟡 YELLOW - Testing<br>🟢 GREEN - Success<br>🔴 RED - Failed"
+var instructMsg1 = "You will lose connection momentarily. "
+var instructMsg2 = "YELLOW - Testing | GREEN - Success | RED - Failed"
 M291 R"Switching to WiFi Client Mode" P{var.instructMsg1 ^ var.instructMsg2} S3
 
 M98 P"0:/sys/led/pause.g"                   ; Yellow LED - testing
@@ -65,11 +65,11 @@ if network.interfaces[1].actualIP != "0.0.0.0" && network.interfaces[1].actualIP
     ; Show success message with options
     var clientIP = network.interfaces[1].actualIP
     var localName = global.APName ^ ".local"
-    var successMsg1 = "✅ WiFi Client Mode Connected Successfully!<br><br>"
-    var successMsg2 = "IP Address: " ^ var.clientIP ^ "<br>"
-    var successMsg3 = "Local Domain: " ^ var.localName ^ "<br><br>"
+    var successMsg1 = "WiFi Client Mode Connected Successfully! "
+    var successMsg2 = "IP Address: " ^ var.clientIP ^ " | "
+    var successMsg3 = "Local Domain: " ^ var.localName ^ " | "
     var successMsg4 = "Would you like to save this mode?"
-    M291 S4 R"Connection Successful" P{var.successMsg1 ^ var.successMsg2 ^ var.successMsg3 ^ var.successMsg4} K{"Save Mode","Revert to Previous","Cancel"} F0
+    M291 S4 R"Connection Successful" P{var.successMsg1 ^ var.successMsg2 ^ var.successMsg3 ^ var.successMsg4} K{"Save","Undo","Cancel"} F0
     
     if input == 0
         ; User chose "Save Mode" - save configuration
@@ -121,7 +121,7 @@ if network.interfaces[1].actualIP != "0.0.0.0" && network.interfaces[1].actualIP
         ; Get the restored IP address
         var restoredIP = var.previousMode == "ETH" || var.previousMode == "ETPC" ? network.interfaces[0].actualIP : network.interfaces[1].actualIP
         
-        M291 S1 R"Reverted to Previous Mode" P{"Successfully restored previous mode.<br>IP Address: " ^ var.restoredIP} T5
+        M291 S1 R"Reverted to Previous Mode" P{"Successfully restored previous mode. IP Address: " ^ var.restoredIP} T5
         M98 P"0:/sys/led/resetstatus.g"     ; Reset LEDs to white
         M99
     else
@@ -176,6 +176,6 @@ var restoredIP = var.previousMode == "ETH" || var.previousMode == "ETPC" ? netwo
 if var.restoredIP == "0.0.0.0"
     set var.restoredIP = var.previousIP     ; Fallback to stored IP if reconnection failed
 
-M291 S2 R"Connection Failed" P{"❌ WiFi Client mode failed.<br><br>Automatically reverted to previous mode.<br>IP Address: " ^ var.restoredIP}
+M291 S2 R"Connection Failed" P{"WiFi Client mode failed. Automatically reverted to previous mode. IP Address: " ^ var.restoredIP}
 
 M98 P"0:/sys/led/resetstatus.g"             ; Reset LEDs to normal

@@ -3,15 +3,15 @@
 ; Hold X or U endstop to stop (checked every ~0.5s).
 
 ; ---- Introduction ----
-var introMsg = "Z axis will cycle between 10mm and 420mm.<br><br>"
-set var.introMsg = var.introMsg ^ "Hold <b>X or U endstop</b> to stop the test."
-M291 R"Z Motion Test" P{var.introMsg} S4 K{"Start Test","Cancel"}
+var introMsg = "Z axis will cycle between 10mm and 420mm. "
+set var.introMsg = var.introMsg ^ "Hold X or U endstop to stop the test."
+M291 R"Z Motion Test" P{var.introMsg} S4 K{"Start","Cancel"}
 if input == 1
   abort "Z motion test cancelled by user"
 
 ; ---- Homing Check ----
 if !move.axes[0].homed || !move.axes[1].homed || !move.axes[2].homed || !move.axes[3].homed
-  M291 R"Homing Required" P"All axes must be homed first.<br>Home all axes now?" S4 K{"Home All","Cancel"}
+  M291 R"Homing Required" P"All axes must be homed first. Home all axes now?" S4 K{"Home All","Cancel"}
   if input == 1
     abort "Z motion test cancelled — axes not homed"
   G28
@@ -52,7 +52,7 @@ while iterations < 500000 && !var.stopped
     M400
 
     M292                                                                                      ; Dismiss status message
-    M291 R"Z Motion Test" P{"Endstop pressed after " ^ var.cycleCount ^ " cycles.<br>Stop the test?"} S4 K{"Stop","Continue"}
+    M291 R"Z Motion Test" P{"Endstop pressed after " ^ var.cycleCount ^ " cycles. Stop the test?"} S4 K{"Stop","Continue"}
     if input == 0
       set var.stopped = true
     else

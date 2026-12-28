@@ -90,7 +90,7 @@ if heat.heaters[3].active > 0
     var msg1 = "Skip chamber heating wait? Otherwise the machine will wait for "
     var msg2 = "the chamber to reach set temperature before starting a print."
 
-    M291 R"Chamber Wait" P{var.msg1 ^ var.msg2} S4 K{"Wait", "Don't Wait"} F0
+    M291 R"Chamber Wait" P{var.msg1 ^ var.msg2} S4 K{"Wait", "No wait"} F0
 
     if input == 1
       set var.waitForChamber = false
@@ -246,7 +246,7 @@ if !exists(param.W)
         set var.chamberHeatingStagnationCheckTime = state.upTime
       if (state.upTime - var.chamberHeatingStagnationCheckTime) >= var.chamberHeatingStagnationTimeout
         M98 P"0:/sys/led/fault.g"
-        M291 R"Chamber Heating Rate Warning" P{"Chamber temperature has not increased by " ^ var.chamberHeatingStagnationTolerance ^ " °C within " ^ floor((var.chamberHeatingStagnationTimeout / 60)+0.5) ^ " minutes."} S4 K{"Cancel Print", "Start Now"}
+        M291 R"Chamber Heating Rate Warning" P{"Chamber temperature has not increased by " ^ var.chamberHeatingStagnationTolerance ^ " °C within " ^ floor((var.chamberHeatingStagnationTimeout / 60)+0.5) ^ " minutes."} S4 K{"Abort", "Start"}
         if input == 0
           G4 S1
           M98 P"0:/sys/led/resetstatus.g"
@@ -256,7 +256,7 @@ if !exists(param.W)
         break
       if (state.upTime - var.heatStart) >= var.chamberWaitTimeout
         M98 P"0:/sys/led/fault.g"
-        M291 R"Chamber Wait Timeout" P{"Chamber has not reached target temperature within " ^ floor((var.chamberWaitTimeout / 60)+0.5) ^ " minutes."} S4 K{"Cancel Print", "Start Now"}
+        M291 R"Chamber Wait Timeout" P{"Chamber has not reached target temperature within " ^ floor((var.chamberWaitTimeout / 60)+0.5) ^ " minutes."} S4 K{"Abort", "Start"}
         if input == 0
           G4 S1
           M98 P"0:/sys/led/resetstatus.g"

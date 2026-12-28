@@ -25,7 +25,7 @@ else
     M291 R{var.errorTitle} P"Printer was shut down because of a heater fault." S2
     M81 ; turn power off immediately
   else
-    M291 P{"Heater error detected — the printer will shut down in "^global.heaterFaultTimer^" seconds."} R{var.errorTitle} S4 K{"Shut down now","Keep power on"} J2 T{global.heaterFaultTimer}
+    M291 P{"Heater error detected - the printer will shut down in "^global.heaterFaultTimer^" seconds."} R{var.errorTitle} S4 K{"Shutdown","Stay on"} J2 T{global.heaterFaultTimer}
     if result == -1 || input == 0
       M81 ; turn power off immediately after M291 times out
     else

@@ -58,12 +58,12 @@ if var.layer == 0
   echo "Temp for Segment 5:", {global.testPrintTempMin + var.tempDelta * 4}
   echo "Temp for Segment 6:", {global.testPrintTempMin + var.tempDelta * 5}
   
-  var msg1 = "Tool: "^ var.toolId ^ "<br>"
-  var msg2 = "Min temperature: " ^ global.testPrintTempMin ^ "<br>"
-  var msg3 = "Max temperature: " ^ global.testPrintTempMax ^ "<br>"
-  var msg4 = "Bed temperature: " ^ var.tempBed ^ "<br>"
-  var msg5 = "Chamber temperature: " ^ var.tempChamber ^ "<br>"
-  var msg6 = "Fan Speed: " ^ floor(global.testPrintFanSpeed * 100) ^"%<br>"
+  var msg1 = "Tool: "^ var.toolId ^ " | "
+  var msg2 = "Min temperature: " ^ global.testPrintTempMin ^ " | "
+  var msg3 = "Max temperature: " ^ global.testPrintTempMax ^ " | "
+  var msg4 = "Bed temperature: " ^ var.tempBed ^ " | "
+  var msg5 = "Chamber temperature: " ^ var.tempChamber ^ " | "
+  var msg6 = "Fan Speed: " ^ floor(global.testPrintFanSpeed * 100) ^"% | "
   var msg = var.msg1 ^ var.msg2 ^ var.msg3 ^  var.msg4 ^ var.msg5 ^ var.msg6 
 
   M291 R"Start printing with parameters:" P{var.msg} S4 K{"Yes","No"}

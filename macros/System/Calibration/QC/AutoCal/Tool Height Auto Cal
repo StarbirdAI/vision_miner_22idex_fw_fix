@@ -1,5 +1,5 @@
 if !exists(param.A)
-  M291 S1 T0 R"Use Auto Calibration macro" P"Using separate calibration macros may cause issues.<br>Please use the Auto Calibration macro"
+  M291 S1 T0 R"Use Auto Calibration macro" P"Using separate calibration macros may cause issues. Please use the Auto Calibration macro"
   abort "Error: Auto Calibration macro required."
 
 
@@ -113,14 +113,14 @@ if abs(var.ddd) < var.max_nozzle_height_error ; ===If delta is less than allowed
 else ; ===If delta is more than allowed value===
   M98 P"0:/sys/led/pause.g"
   var calMsg = "This calibration is only needed for Mirror and Duplicate mode."
-  set var.calMsg = var.calMsg ^ "<br><br>If you don't plan to use either mode, skip this manual "
+  set var.calMsg = var.calMsg ^ " If you don't plan to use either mode, skip this manual "
   set var.calMsg = var.calMsg ^ "adjustment and proceed automatically."
-  set var.calMsg = var.calMsg ^ "<br><br>You can return to this step later before printing "
+  set var.calMsg = var.calMsg ^ " You can return to this step later before printing "
   set var.calMsg = var.calMsg ^ "in Mirror or Duplicate mode."
-  M291 S4 K{"Calibrate","Skip","Cancel"} R{"Nozzles deviated by "^var.ddd^" mm"} P{var.calMsg}
+  M291 S4 K{"Start","Skip","Cancel"} R{"Nozzles deviated by "^var.ddd^" mm"} P{var.calMsg}
 
   if input == 0 ; User chose "Calibrate"
-    M291 S2 R"Calibration Process" P"You will be asked to: Loosen heat break and lower it. The build plate will push the nozzle up to match the other nozzle's level.<br>Click ""OK"" when ready to start."
+    M291 S2 R"Calibration Process" P"You will be asked to: Loosen heat break and lower it. The build plate will push the nozzle up to match the other nozzle's level. Click ""OK"" when ready to start."
     ;====Left is Lower====
     if var.ddd > 0
       G90
@@ -128,8 +128,8 @@ else ; ===If delta is more than allowed value===
       M400
 
   
-      M291 S2 R"Step 1: Loosen the Heatbreak" P"Use a 2mm hex screwdriver to loosen the heat break of the Right nozzle so the heat block can slide up and down.<br>Caution: HOT!"
-      M291 S2 R"Step 2: Lower the Heatblock" P"Lower the heat block 2-3mm (Push it with a screwdriver or pliers)<br>(Caution: HOT!)"
+      M291 S2 R"Step 1: Loosen the Heatbreak" P"Use a 2mm hex screwdriver to loosen the heat break of the Right nozzle so the heat block can slide up and down. Caution: HOT!"
+      M291 S2 R"Step 2: Lower the Heatblock" P"Lower the heat block 2-3mm (Push it with a screwdriver or pliers) (Caution: HOT!)"
   
       G1 X-999 U{abs(var.x_test_pos) - global.uOffset} Y{var.tbl_pos_front - global.yOffset} F18000
 
@@ -138,13 +138,13 @@ else ; ===If delta is more than allowed value===
       G1 Z{var.lll + var.add_z_offset} F240
   
       M400
-      M291 S2 R"Tighten Heat Break for Right Tool" P"Securely tighten the heat break after adjustment.<br>Click ""OK"" when done."
+      M291 S2 R"Tighten Heat Break for Right Tool" P"Securely tighten the heat break after adjustment. Click ""OK"" when done."
   
       G90
       G1 U-100 Z150 F18000
       M400
 
-      M291 S2 R"Confirm Tightening" P"Ensure the heat break is fully tightened to maintain alignment.<br>Click ""OK"" to confirm."
+      M291 S2 R"Confirm Tightening" P"Ensure the heat break is fully tightened to maintain alignment. Click ""OK"" to confirm."
 
       G90
       G1 X-999 U999 F18000
@@ -155,8 +155,8 @@ else ; ===If delta is more than allowed value===
       G1 X100 U999 Z150 F18000    
       M400
 
-      M291 S2 R"Step 1: Loosen the Heatbreak" P"Use a 2mm hex screwdriver to loosen the heat break of the Left nozzle so the heat block can slide up and down.<br>Caution: HOT!"
-      M291 S2 R"Step 2: Lower the Heatblock" P"Lower the heat block 2-3mm (Push it with a screwdriver or pliers)<br>(Caution: HOT!)"
+      M291 S2 R"Step 1: Loosen the Heatbreak" P"Use a 2mm hex screwdriver to loosen the heat break of the Left nozzle so the heat block can slide up and down. Caution: HOT!"
+      M291 S2 R"Step 2: Lower the Heatblock" P"Lower the heat block 2-3mm (Push it with a screwdriver or pliers) (Caution: HOT!)"
   
       G1 U999 X{var.x_test_pos} Y{var.tbl_pos_front} F18000
 
@@ -165,19 +165,19 @@ else ; ===If delta is more than allowed value===
       G1 Z{var.rrr + var.add_z_offset} F240
   
       M400
-      M291 S2 R"Tighten Heat Break for Left Tool" P"Securely tighten the heat break after adjustment.<br>Click ""OK"" when done."
+      M291 S2 R"Tighten Heat Break for Left Tool" P"Securely tighten the heat break after adjustment. Click ""OK"" when done."
   
       G90
       G1 X100 Z150 F18000
       M400
 
 
-      M291 S2 R"Confirm Tightening" P"Ensure the heat break is fully tightened to maintain alignment.<br>Click ""OK"" to confirm."
+      M291 S2 R"Confirm Tightening" P"Ensure the heat break is fully tightened to maintain alignment. Click ""OK"" to confirm."
 
       G90
       G1 X-999 U999 F18000
     M98 P"0:/sys/led/resetstatus.g"
-    M98 P"0:/macros/System/Calibration/QC/AutoCal/Tool Height Auto Calibration" A1
+    M98 P"0:/macros/System/Calibration/QC/AutoCal/Tool Height Auto Cal" A1
     M99
     abort
 
@@ -254,4 +254,4 @@ echo >"0:/sys/user/actions/ToolOffset.g" "G10 P1 U"^{global.uOffset}^" Y"^{globa
 ; Apply the offsets
 G10 P1 U{global.uOffset} Y{global.yOffset} Z{global.tool1ZOffset}
 
-M291 S1 T20 R"Tool Height Calibration Successful" P{"Mirror Mode (edge deviation): " ^ var.ddd ^ " mm<br>Multi-Color Mode (T1 offset): " ^ var.mid_dev ^ " mm"}
+M291 S1 T20 R"Tool Height Calibration Successful" P{"Mirror Mode (edge deviation): " ^ var.ddd ^ " mm | Multi-Color Mode (T1 offset): " ^ var.mid_dev ^ " mm"}

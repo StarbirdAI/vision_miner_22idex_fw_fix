@@ -7,7 +7,7 @@ if result = -1
 var toolIndex = input
 var toolLabel = var.toolIndex == 0 ? "Tool 0" : "Tool 1"
 
-M291 R"Tool Change Settings" P"Select parameter to adjust" S4 K{"Retraction","Extrusion"}
+M291 R"Tool Change Settings" P"Select parameter to adjust" S4 K{"Retract","Extrude"}
 if result = -1
   abort "Operation cancelled"
 

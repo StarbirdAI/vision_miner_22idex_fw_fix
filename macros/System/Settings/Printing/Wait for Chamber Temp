@@ -1,7 +1,7 @@
 var userSettingFile = "0:/sys/user/variables/ChamberWait.g"
 
 var msg1 = "By enabling wait, the machine will wait for the chamber "
-var msg2 = "to reach set temperature before starting and resuming a print.<br>"
+var msg2 = "to reach set temperature before starting and resuming a print. "
 var msg3 = "Current setting: "
 var msg4 = null
 if global.chamberWait == false ; chamberWait is nullable so bool comparison is intended
@@ -13,7 +13,7 @@ else ; global.chamberWait == true
 
 var message = var.msg1 ^ var.msg2 ^ var.msg3 ^ var.msg4
 
-M291 S4 P{var.message} R"Chamber Temperature Wait" K{"Wait","Don't Wait", "Ask Every Time"} F0
+M291 S4 P{var.message} R"Chamber Temperature Wait" K{"Wait","No wait", "Ask"} F0
 
 if   input = 2
     echo >{var.userSettingFile} "set global.chamberWait = null" ; null means ask

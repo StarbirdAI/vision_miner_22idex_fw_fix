@@ -6,7 +6,7 @@ G4 P500              ; Wait for Probe value to stabilize
 ; If probe is attached, warn user and try to place it
 if sensors.probes[0].value[0] < 500
     M42 P4 S0
-    M291 R"Probe Attached" P"Please detach the probe from the tool head and place it on the holder in the correct orientation.<br><br><b>Important:</b> Magnets down, lever up." S3
+    M291 R"Probe Attached" P"Please detach the probe from the tool head and place it on the holder in the correct orientation. Important: Magnets down, lever up." S3
     M98 P"0:/sys/led/resetstatus.g"
 
     ; Check again if probe is still attached
@@ -39,7 +39,7 @@ else
 ; Part 1 "Height Adjustment"
 
 ; Ask if the user wants to calibrate the pickup height.
-M291 R"Pickup Height Calibration" P"Would you like to calibrate the probe pickup height?" S4 K{"Yes, Calibrate","No, Skip","Cancel"}
+M291 R"Pickup Height Calibration" P"Would you like to calibrate the probe pickup height?" S4 K{"Yes","Skip","Cancel"}
 
 if input == 0
     ; Lower the servo to start the calibration.
@@ -49,13 +49,13 @@ if input == 0
 
     M291 R"Loosen Additional Screw" P"Loosen the remaining servo screw by about one full turn, then press OK." S2
 
-    M98 P"0:/macros/System/Calibration/Z Probe/Rotate holder to a set degree"
+    M98 P"0:/macros/System/Calibration/Z Probe/Rotate holder to angle"
 
-    M291 R"Lower Servo Fully" P"Slide the servo down completely. Press OK once it’s fully lowered." S2
+    M291 R"Lower Servo Fully" P"Slide the servo down completely. Press OK once it''s fully lowered." S2
 
     M98 P"0:/macros/System/Calibration/Z Probe/Rotate holder to 0 degree"
     G4 S1
-    M98 P"0:/macros/System/Calibration/Z Probe/Rotate holder to a set degree"
+    M98 P"0:/macros/System/Calibration/Z Probe/Rotate holder to angle"
     G4 S1
 
     M291 R"Verify Probe Installation" P"Ensure the probe is installed in its holder at the back. If not, install it manually with the magnets facing up." S3
@@ -73,7 +73,7 @@ if input == 0
             while iterations < 1
                 M98 P"0:/macros/System/Calibration/Z Probe/Rotate holder to 0 degree"
                 G4 S1
-                M98 P"0:/macros/System/Calibration/Z Probe/Rotate holder to a set degree"
+                M98 P"0:/macros/System/Calibration/Z Probe/Rotate holder to angle"
                 G4 S1
         elif input == 3
             break
@@ -107,7 +107,7 @@ elif input == 2
 
 M98 P"0:/macros/System/Calibration/Z Probe/Rotate holder to 0 degree"
 G4 S1
-M98 P"0:/macros/System/Calibration/Z Probe/Rotate holder to a set degree"
+M98 P"0:/macros/System/Calibration/Z Probe/Rotate holder to angle"
 G4 S1
 
 G90
@@ -116,7 +116,7 @@ G1 F18000 Y{move.axes[1].max-30} X{global.probePickX} U{move.axes[3].max-10} F18
 
 ; Part 2 "Calibration"
 while true
-    M291 R"Probe Angle Calibration" P"Adjust the angle if needed." S4 K{"Adjust CCW","Adjust CW","Test","Done","Cancel"}
+    M291 R"Probe Angle Calibration" P"Adjust the angle if needed." S4 K{"CCW","CW","Test","Done","Cancel"}
     if input == 0
         M98 P"0:/macros/System/Calibration/Z Probe/Adjust pickup angle CCW"
     elif input == 1
@@ -125,7 +125,7 @@ while true
         while iterations < 1
             M98 P"0:/macros/System/Calibration/Z Probe/Rotate holder to 0 degree"
             G4 S1
-            M98 P"0:/macros/System/Calibration/Z Probe/Rotate holder to a set degree"
+            M98 P"0:/macros/System/Calibration/Z Probe/Rotate holder to angle"
             G4 S1
     elif input == 3
         break
@@ -159,7 +159,7 @@ set global.probePickX = move.axes[0].machinePosition
 echo >"0:/sys/user/variables/PickUpPosition.g" "set global.probePickX = "^{global.probePickX}^" ; Set X probe pickup position"
 
 
-M291 S4 R"Do you want to save Y position" P" " K{"Yes, Save Y","No, do not Save Y"}
+M291 S4 R"Do you want to save Y position" P" " K{"Yes","No"}
 
 if input == 0
     set global.probePickY = move.axes[1].machinePosition

@@ -58,7 +58,7 @@ M83 ; Extruder to relative mode
 
 
 
-M291 R"Feed the filament" P"Insert filament into the extruder now. Push it in until you feel resistance, then press ""Start Extrusion""." S4 K{"Start Extrusion","Cancel"}
+M291 R"Feed the filament" P"Insert filament into the extruder now. Push it in until you feel resistance, then press ""Start""." S4 K{"Start","Cancel"}
 if input == 1
   ; User cancelled - reset temperatures and abort
   M568 P0 A0
@@ -96,7 +96,7 @@ else
 
 M400
 
-M291 R"Filament Loading Check" P"Is new filament visible coming out of the nozzle?" S4 K{"Yes - Filament Visible","No - Extrude More"} J2
+M291 R"Filament Loading Check" P"Is new filament visible coming out of the nozzle?" S4 K{"Yes","More"} J2
 while result != -1 && input == 1
   if heat.heaters[0].state == "fault" || heat.heaters[1].state == "fault" || heat.heaters[2].state == "fault" || heat.heaters[3].state == "fault"
     M568 P0 A0
@@ -109,7 +109,7 @@ while result != -1 && input == 1
     abort "Error: Heater fault detected"
   G1 E50 F{var.ss} ; Extrude
   M400
-  M291 R"Filament Loading Check" P"Is new filament visible coming out of the nozzle?" S4 K{"Yes - Filament Visible","No - Extrude More"} J2
+  M291 R"Filament Loading Check" P"Is new filament visible coming out of the nozzle?" S4 K{"Yes","More"} J2
 
 if result == -1
   ; User cancelled - reset temperatures and abort

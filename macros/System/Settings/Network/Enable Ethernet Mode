@@ -23,7 +23,7 @@ elif network.interfaces[1].actualIP != "0.0.0.0"
 
 M98 P"0:/sys/user/variables/APName.g"
 
-M291 R"Ethernet Mode" P"Choose Ethernet configuration:" S4 K{"DHCP (Automatic)","Static IP (Manual)","Ethernet to PC Mode","Cancel"} F0
+M291 R"Ethernet Mode" P"Choose Ethernet configuration:" S4 K{"DHCP","Static","To PC","Cancel"} F0
 
 if input == 3
     abort "Script canceled by user"
@@ -52,11 +52,11 @@ if var.isPCMode
 if var.useStaticIP
     if var.isPCMode
         ; PC Mode - show instructions and allow customization
-        var pcMsg1 = "Ethernet to PC Mode Setup<br>"
-        var pcMsg2 = "Default settings for direct PC connection:<br>"
-        var pcMsg3 = "IP: 192.168.1.50 | Subnet: 255.255.255.0<br>"
+        var pcMsg1 = "Ethernet to PC Mode Setup | "
+        var pcMsg2 = "Default settings for direct PC connection: "
+        var pcMsg3 = "IP: 192.168.1.50 | Subnet: 255.255.255.0 | "
         var pcMsg4 = "You can use defaults or customize below."
-        M291 R"PC Mode Configuration" P{var.pcMsg1 ^ var.pcMsg2 ^ var.pcMsg3 ^ var.pcMsg4} S4 K{"Use Default Settings","Use Custom IP Values","Cancel"} F0
+        M291 R"PC Mode Configuration" P{var.pcMsg1 ^ var.pcMsg2 ^ var.pcMsg3 ^ var.pcMsg4} S4 K{"Default","Custom","Cancel"} F0
         
         if input == 2
             abort "Script canceled by user"
@@ -95,13 +95,13 @@ if var.useStaticIP
         echo >>"0:/sys/temp-network.g" "M554 P" ^ var.gateway
     echo >>"0:/sys/temp-network.g" "M552 P" ^ var.ip ^ " I0 S1"
 
-var connectionMsg = var.isPCMode ? "Connect printer to PC via Ethernet cable<br>Static IP: " ^ var.ip : "Connect to network via Ethernet cable" ^ (var.useStaticIP ? "<br>Static IP: " ^ var.ip : "<br>DHCP (Automatic)")
+var connectionMsg = var.isPCMode ? "Connect printer to PC via Ethernet cable | Static IP: " ^ var.ip : "Connect to network via Ethernet cable" ^ (var.useStaticIP ? " | Static IP: " ^ var.ip : " | DHCP (Automatic)")
 
 ; User chose "Change & Test Now" (input == 0)
-var instructMsg1 = "You will lose connection momentarily.<br>"
-var instructMsg2 = var.isPCMode ? "Make sure Ethernet cable is connected between printer and computer.<br>" : "Make sure Ethernet cable is connected.<br>"
-var instructMsg3 = "🟡 YELLOW - Testing<br>🟢 GREEN - Success<br>🔴 RED - Failed"
-M291 R"Switching to Ethernet Mode" P{var.instructMsg1 ^ var.instructMsg2 ^ var.instructMsg3} S4 K{"Ethernet cable is connected","Cancel"} F0
+var instructMsg1 = "You will lose connection momentarily. "
+var instructMsg2 = var.isPCMode ? "Make sure Ethernet cable is connected between printer and computer. " : "Make sure Ethernet cable is connected. "
+var instructMsg3 = "YELLOW - Testing | GREEN - Success | RED - Failed"
+M291 R"Switching to Ethernet Mode" P{var.instructMsg1 ^ var.instructMsg2 ^ var.instructMsg3} S4 K{"Ready","Cancel"} F0
 
 if input == 1
     ; Clean up temp file if it exists
@@ -145,12 +145,12 @@ if var.connectionSuccess
     ; Show success message with options
     var ethIP = network.interfaces[0].actualIP
     var localName = global.APName ^ ".local"
-    var successMsg1 = "✅ Ethernet Mode Connected Successfully!<br><br>"
+    var successMsg1 = "Ethernet Mode Connected Successfully! "
     var modeLabel = var.isPCMode ? " (PC Mode)" : (var.useStaticIP ? " (Static)" : " (DHCP)")
-    var successMsg2 = "IP Address: " ^ var.ethIP ^ var.modeLabel ^ "<br>"
-    var successMsg3 = "Local Domain: " ^ var.localName ^ "<br><br>"
+    var successMsg2 = "IP Address: " ^ var.ethIP ^ var.modeLabel ^ " | "
+    var successMsg3 = "Local Domain: " ^ var.localName ^ " | "
     var successMsg4 = "Would you like to save this mode?"
-    M291 S4 R"Connection Successful" P{var.successMsg1 ^ var.successMsg2 ^ var.successMsg3 ^ var.successMsg4} K{"Save Mode","Revert to Previous","Cancel"} F0
+    M291 S4 R"Connection Successful" P{var.successMsg1 ^ var.successMsg2 ^ var.successMsg3 ^ var.successMsg4} K{"Save","Undo","Cancel"} F0
     
     if input == 0
         ; User chose "Save Mode" - save configuration
@@ -214,7 +214,7 @@ if var.connectionSuccess
         ; Get the restored IP address
         var restoredIP = var.previousMode == "ETH" || var.previousMode == "ETPC" ? network.interfaces[0].actualIP : network.interfaces[1].actualIP
         
-        M291 S1 R"Reverted to Previous Mode" P{"Successfully restored previous mode.<br>IP Address: " ^ var.restoredIP} T0
+        M291 S1 R"Reverted to Previous Mode" P{"Successfully restored previous mode. IP Address: " ^ var.restoredIP} T0
         if var.useStaticIP
             M471 P"0:/sys/temp-network.g"  ; Clean up temp file
         M99
@@ -272,7 +272,7 @@ var restoredIP = var.previousMode == "ETH" || var.previousMode == "ETPC" ? netwo
 if var.restoredIP == "0.0.0.0"
     set var.restoredIP = var.previousIP     ; Fallback to stored IP if reconnection failed
 
-M291 S2 R"Connection Failed" P{"❌ Ethernet connection failed.<br><br>Automatically reverted to previous mode.<br>IP Address: " ^ var.restoredIP}
+M291 S2 R"Connection Failed" P{"Ethernet connection failed. Automatically reverted to previous mode. IP Address: " ^ var.restoredIP}
 
 M98 P"0:/sys/led/resetstatus.g"             ; Reset LEDs to normal
 if var.useStaticIP

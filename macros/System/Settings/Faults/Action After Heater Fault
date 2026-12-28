@@ -1,6 +1,6 @@
 var timerFile = "0:/sys/user/variables/HeaterFaultTimer.g"
 
-M291 S4 K{"Disable", "Immediate (0 s)", "Delay 30 s", "Delay 60 s", "Delay 120 s", "Custom Duration"} R"Action after Detection Heater Fault" P"Choose how long to wait before the printer shuts down after a heater fault." F2
+M291 S4 K{"Disable", "Now", "30 s", "60 s", "120 s", "Custom"} R"Action after Detection Heater Fault" P"Choose how long to wait before the printer shuts down after a heater fault." F2
 var choice = input
 var delay = -1
 var promptCanceled = false

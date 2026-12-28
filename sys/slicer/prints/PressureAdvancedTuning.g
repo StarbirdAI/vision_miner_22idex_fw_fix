@@ -59,13 +59,13 @@ if var.layer == 0
 
   echo >"0:/sys/logs/PressureAdvance.csv" "Layer,Z_Height,PA_Value,Tool_ID"
 
-  var msg1 = "Tool: "^ var.toolId ^ "<br>"
-  var msg2 = "Nozzle temperature: " ^ var.nozzleTemp ^ "<br>"
-  var msg3 = "Bed temperature: " ^ var.tempBed ^ "<br>"
-  var msg4 = "Chamber temperature: " ^ var.tempChamber ^ "<br>"
-  var msg5 = "Fan Speed: " ^ floor(global.testPrintFanSpeed * 100) ^"%<br>"
-  var msg6 = "Lowest pressure advance: " ^ global.testPrintPAMin ^ "<br>"
-  var msg7 = "Highest pressure advance: " ^ global.testPrintPAMax ^ "<br>"
+  var msg1 = "Tool: "^ var.toolId ^ " | "
+  var msg2 = "Nozzle temperature: " ^ var.nozzleTemp ^ " | "
+  var msg3 = "Bed temperature: " ^ var.tempBed ^ " | "
+  var msg4 = "Chamber temperature: " ^ var.tempChamber ^ " | "
+  var msg5 = "Fan Speed: " ^ floor(global.testPrintFanSpeed * 100) ^"% | "
+  var msg6 = "Lowest pressure advance: " ^ global.testPrintPAMin ^ " | "
+  var msg7 = "Highest pressure advance: " ^ global.testPrintPAMax ^ " | "
   var msg = var.msg1 ^ var.msg2 ^ var.msg3 ^ var.msg4 ^ var.msg5 ^ var.msg6 ^ var.msg7
 
   M291 R"Start printing with parameters:" P{var.msg} S4 K{"Yes","No"}

@@ -102,7 +102,7 @@ if network.interfaces[{var.module}].actualIP != "0.0.0.0"
   
   ; Prompt user to save network configuration (only for Ethernet and WiFi Client, not AP)
   if var.savePrompt
-    M291 S4 K{"Save network configuration","Don't save"} R{"Network Connected - IP: " ^ var.connectedIP} P"Do you want to remember this network mode after restart?"
+    M291 S4 K{"Save","No"} R{"Network Connected - IP: " ^ var.connectedIP} P"Do you want to remember this network mode after restart?"
     if input = 0
       ; User chose to save - call appropriate macro with R1 parameter
       if var.module == 0
@@ -144,7 +144,7 @@ if var.module == 0 && network.interfaces[{var.module}].actualIP == "0.0.0.0"
     G4 S1
     
     ; Prompt user to save Ethernet to PC configuration
-    M291 S4 K{"Save network configuration","Don't save"} R{"Network Connected - IP: " ^ var.etpcIP} P"Do you want to remember this network mode after restart?"
+    M291 S4 K{"Save","No"} R{"Network Connected - IP: " ^ var.etpcIP} P"Do you want to remember this network mode after restart?"
     if input = 0
       ; User chose to save - call macro with R1 parameter
       M98 P"0:/macros/System/Settings/Network/Enable Ethernet to PC Mode" R1
@@ -218,7 +218,7 @@ if network.interfaces[{var.module}].actualIP != "0.0.0.0"
   
   ; Prompt user to save network configuration (only for Ethernet and WiFi Client, not AP)
   if var.savePrompt2
-    M291 S4 K{"Save network configuration","Don't save"} R{"Network Connected - IP: " ^ var.connectedIP2} P"Do you want to remember this network mode after restart?"
+    M291 S4 K{"Save","No"} R{"Network Connected - IP: " ^ var.connectedIP2} P"Do you want to remember this network mode after restart?"
     if input = 0
       ; User chose to save - call appropriate macro with R1 parameter
       if var.module == 0

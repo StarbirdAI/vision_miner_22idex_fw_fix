@@ -130,11 +130,11 @@ var y_deviation = abs(var.leftEndstopPosition - var.rightEndstopPosition)
 ; Check if Y-axis deviation exceeds tolerance (similar to HomeY test)
 if var.y_deviation >= 0.5
     M98 P"0:/sys/led/fault.g"
-    var y_error_msg = "Y-axis misalignment detected!<br><br>"
-    set var.y_error_msg = var.y_error_msg ^ "Left endstop: " ^ {var.leftEndstopPosition} ^ " mm<br>"
-    set var.y_error_msg = var.y_error_msg ^ "Right endstop: " ^ {var.rightEndstopPosition} ^ " mm<br>"
-    set var.y_error_msg = var.y_error_msg ^ "Deviation: " ^ {var.y_deviation} ^ " mm<br><br>"
-    set var.y_error_msg = var.y_error_msg ^ "The Y-axis gantry is not square.<br>Adjust Y-endstops before continuing."
+    var y_error_msg = "Y-axis misalignment detected! "
+    set var.y_error_msg = var.y_error_msg ^ "Left endstop: " ^ {var.leftEndstopPosition} ^ " mm | "
+    set var.y_error_msg = var.y_error_msg ^ "Right endstop: " ^ {var.rightEndstopPosition} ^ " mm | "
+    set var.y_error_msg = var.y_error_msg ^ "Deviation: " ^ {var.y_deviation} ^ " mm | "
+    set var.y_error_msg = var.y_error_msg ^ "The Y-axis gantry is not square. Adjust Y-endstops before continuing."
     M291 R"Y-Axis Alignment Error" P{var.y_error_msg} S2
     abort "ERROR: Y-axis deviation of " ^ {var.y_deviation} ^ " mm exceeds 0.5mm tolerance. Test aborted."
 

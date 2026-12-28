@@ -1,7 +1,7 @@
 M98 P"0:/sys/led/resetstatus.g"
 
 ; Prompt user to confirm starting the test
-M291 R"Start Test 1" P"Do you want to start Test 1?" K{"Start Test","Cancel"} S4
+M291 R"Start Test 1" P"Do you want to start Test 1?" K{"Start","Cancel"} S4
 
 ; Check if user selected to start the test (index 0 = Start Test, index 1 = Cancel)
 if input == 1
@@ -19,7 +19,7 @@ M98 P"0:/macros/System/Calibration/QC/Tests/Voltage"
 M98 P"0:/macros/System/Calibration/QC/Tests/LED"
 
 ; Bed Heater & Chamber Heater and Fans Test
-M98 P"0:/macros/System/Calibration/QC/Tests/Bed & Chamber Heaters Test"
+M98 P"0:/macros/System/Calibration/QC/Tests/Bed & Chamber Heaters"
 
 ; Fans & Heaters Test
 M98 P"0:/macros/System/Calibration/QC/Tests/Fans & Heaters"

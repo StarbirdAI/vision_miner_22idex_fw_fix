@@ -5,11 +5,11 @@
 ; Maximum test duration: 90 minutes.
 
 ; ---- Mode Selection ----
-var modeMsg = "Select which heaters to test:<br><br>"
-set var.modeMsg = var.modeMsg ^ "<b>Both</b> is the recommended option."
-set var.modeMsg = var.modeMsg ^ "<br>Hold X or U endstop to cancel during test."
+var modeMsg = "Select which heaters to test: "
+set var.modeMsg = var.modeMsg ^ "Both is the recommended option."
+set var.modeMsg = var.modeMsg ^ " Hold X or U endstop to cancel during test."
 
-M291 R"Heating Test" P{var.modeMsg} S4 K{"Both (Bed + Chamber)","Build Plate Only","Chamber Only","Cancel"}
+M291 R"Heating Test" P{var.modeMsg} S4 K{"Both","Bed","Chamber","Cancel"}
 
 var testBed = false
 var testChamber = false
@@ -29,8 +29,8 @@ var bedTarget = 160
 
 if var.testBed
   var bedTempMsg = "Select target temperature for the build plate:"
-  set var.bedTempMsg = var.bedTempMsg ^ "<br><br>Default: <b>160°C</b>"
-  M291 R"Build Plate Temperature" P{var.bedTempMsg} S4 K{"160°C (Default)","Custom Temperature","Cancel"}
+  set var.bedTempMsg = var.bedTempMsg ^ " Default: 160°C"
+  M291 R"Build Plate Temperature" P{var.bedTempMsg} S4 K{"160°C","Custom","Cancel"}
   if input == 1
     M291 J1 L70 H200 F160 P"Enter build plate target temperature (70-200°C):" R"Custom Temperature" S5
     set var.bedTarget = input
@@ -58,27 +58,27 @@ G1 F18000 X-100 Y0 U100 Z{var.zPos}
 
 ; ---- Pre-Test Heater Fault Check ----
 var faultFound = false
-var faultMsg = "Heater fault(s) detected before test:<br><br>"
+var faultMsg = "Heater fault(s) detected before test: "
 
 if var.testBed && heat.heaters[2].state == "fault"
   set var.faultFound = true
-  set var.faultMsg = var.faultMsg ^ "• <b>Bed Heater (H2)</b> is in FAULT state<br>"
+  set var.faultMsg = var.faultMsg ^ "Bed Heater (H2) is in FAULT state | "
 
 if var.testChamber && heat.heaters[3].state == "fault"
   set var.faultFound = true
-  set var.faultMsg = var.faultMsg ^ "• <b>Chamber Heater (H3)</b> is in FAULT state<br>"
+  set var.faultMsg = var.faultMsg ^ "Chamber Heater (H3) is in FAULT state | "
 
 if var.faultFound
-  set var.faultMsg = var.faultMsg ^ "<br>Reset the fault and retry?"
+  set var.faultMsg = var.faultMsg ^ "Reset the fault and retry?"
   M98 P"0:/sys/led/fault.g"
-  M291 R"Heater Fault Detected" P{var.faultMsg} S4 K{"Reset Faults & Continue","Cancel"}
+  M291 R"Heater Fault Detected" P{var.faultMsg} S4 K{"Reset","Cancel"}
   if input == 0
     M562                                                                                      ; Reset all heater faults
     G4 S2                                                                                     ; Wait for faults to clear
     ; Verify faults are cleared
     if (var.testBed && heat.heaters[2].state == "fault") || (var.testChamber && heat.heaters[3].state == "fault")
       M98 P"0:/sys/led/fault.g"
-      M291 R"Fault Reset Failed" P"Heater faults could not be cleared.<br>Check hardware and wiring." S2
+      M291 R"Fault Reset Failed" P"Heater faults could not be cleared. Check hardware and wiring." S2
       M98 P"0:/sys/led/resetstatus.g"
       abort "Heater faults could not be cleared"
     M98 P"0:/sys/led/resetstatus.g"
@@ -261,14 +261,14 @@ if var.testChamber
 M98 P"0:/sys/led/start_cold.g"                                                               ; Blue LED = heating
 
 ; ---- Show Status Notification ----
-var statusMsg = "Heating test in progress...<br><br>"
-set var.statusMsg = var.statusMsg ^ "LEDs: <b>Blue</b>=Heating | "
-set var.statusMsg = var.statusMsg ^ "<b>Green</b>=Passed | <b>Red</b>=Failed"
-set var.statusMsg = var.statusMsg ^ "<br>Hold X or U endstop to cancel."
+var statusMsg = "Heating test in progress... "
+set var.statusMsg = var.statusMsg ^ "LEDs: Blue=Heating | "
+set var.statusMsg = var.statusMsg ^ "Green=Passed | Red=Failed"
+set var.statusMsg = var.statusMsg ^ " | Hold X or U endstop to cancel."
 if var.testBed
-  set var.statusMsg = var.statusMsg ^ "<br>Bed target: " ^ var.bedTarget ^ "°C"
+  set var.statusMsg = var.statusMsg ^ " Bed target: " ^ var.bedTarget ^ "°C"
 if var.testChamber
-  set var.statusMsg = var.statusMsg ^ "<br>Chamber target: 100°C"
+  set var.statusMsg = var.statusMsg ^ " | Chamber target: 100°C"
 M291 R"Heating Test" P{var.statusMsg} S1 T0
 
 ; ---- Heating Loop ----
@@ -337,13 +337,13 @@ while !var.bedReached || !var.chamberReached
     echo >>{var.logFile} var.logLine
     echo >>{var.logFile} "RESULT: FAILED - Heater fault"
     M98 P"0:/sys/led/fault.g"
-    var htFaultMsg = "Heating test FAILED - Heater fault!<br><br>"
+    var htFaultMsg = "Heating test FAILED - Heater fault! "
     if var.testBed && heat.heaters[2].state == "fault"
-      set var.htFaultMsg = var.htFaultMsg ^ "<b>Bed Heater (H2)</b>: FAULT<br>"
+      set var.htFaultMsg = var.htFaultMsg ^ "Bed Heater (H2): FAULT | "
     if var.testChamber && heat.heaters[3].state == "fault"
-      set var.htFaultMsg = var.htFaultMsg ^ "<b>Chamber Heater (H3)</b>: FAULT<br>"
-    set var.htFaultMsg = var.htFaultMsg ^ "<br>Log: " ^ var.logFile
-    set var.htFaultMsg = var.htFaultMsg ^ "<br>Params: " ^ var.paramFile
+      set var.htFaultMsg = var.htFaultMsg ^ "Chamber Heater (H3): FAULT | "
+    set var.htFaultMsg = var.htFaultMsg ^ "Log: " ^ var.logFile
+    set var.htFaultMsg = var.htFaultMsg ^ " | Params: " ^ var.paramFile
     M291 R"Heater Fault" P{var.htFaultMsg} S2
     M98 P"0:/sys/led/resetstatus.g"
     abort "Heating test aborted - heater fault detected"
@@ -369,19 +369,19 @@ while !var.bedReached || !var.chamberReached
     echo >>{var.logFile} var.logLine
     echo >>{var.logFile} "RESULT: FAILED - Timeout (90 min)"
     M98 P"0:/sys/led/fault.g"                                                                ; Red LED = failure
-    var failMsg = "Heating test FAILED<br>Timed out after 90 minutes.<br><br>"
+    var failMsg = "Heating test FAILED | Timed out after 90 minutes. "
     if var.testBed
       if var.bedReached
-        set var.failMsg = var.failMsg ^ "Bed: Reached target<br>"
+        set var.failMsg = var.failMsg ^ "Bed: Reached target | "
       else
-        set var.failMsg = var.failMsg ^ "Bed: NOT reached " ^ var.bedTarget ^ "°C<br>"
+        set var.failMsg = var.failMsg ^ "Bed: NOT reached " ^ var.bedTarget ^ "°C | "
     if var.testChamber
       if var.chamberReached
-        set var.failMsg = var.failMsg ^ "Chamber: Reached target<br>"
+        set var.failMsg = var.failMsg ^ "Chamber: Reached target | "
       else
-        set var.failMsg = var.failMsg ^ "Chamber: NOT reached 100°C<br>"
-    set var.failMsg = var.failMsg ^ "<br>Log: " ^ var.logFile
-    set var.failMsg = var.failMsg ^ "<br>Params: " ^ var.paramFile
+        set var.failMsg = var.failMsg ^ "Chamber: NOT reached 100°C | "
+    set var.failMsg = var.failMsg ^ "Log: " ^ var.logFile
+    set var.failMsg = var.failMsg ^ " | Params: " ^ var.paramFile
     M291 R"Heating Test Failed" P{var.failMsg} S2
     M98 P"0:/sys/led/resetstatus.g"
     abort "Heating test timed out after 90 minutes"
@@ -411,7 +411,7 @@ while !var.bedReached || !var.chamberReached
 ; ---- Targets Reached - Soak for 5 minutes ----
 M292
 echo "All targets reached - holding for 5 minute soak period"
-M291 R"Soak Period" P"All targets reached! Holding temperature for 5 minutes to verify stability.<br>Logging continues." S1 T10
+M291 R"Soak Period" P"All targets reached! Holding temperature for 5 minutes to verify stability. Logging continues." S1 T10
 
 var soakStart = state.upTime
 var soakDuration = 300                                                                        ; 5 minutes
@@ -457,7 +457,7 @@ while (state.upTime - var.soakStart) < var.soakDuration
     echo >>{var.logFile} var.logLine
     echo >>{var.logFile} "RESULT: FAILED - Heater fault during soak"
     M98 P"0:/sys/led/fault.g"
-    M291 R"Heater Fault During Soak" P"Heater fault during soak period!<br><br>Log: " ^ var.logFile S2
+    M291 R"Heater Fault During Soak" P{"Heater fault during soak period! Log: " ^ var.logFile} S2
     M98 P"0:/sys/led/resetstatus.g"
     abort "Heater fault during soak period"
 
@@ -498,14 +498,14 @@ echo "=== Heating Test Passed in " ^ var.totalTime ^ " seconds (incl. 5min soak)
 M98 P"0:/sys/led/end.g"                                                                      ; Green LED = success
 
 ; Build success message
-var passMsg = "Heating test completed!<br><br>"
-set var.passMsg = var.passMsg ^ "Total time: " ^ var.totalTime ^ " seconds<br>"
+var passMsg = "Heating test completed! "
+set var.passMsg = var.passMsg ^ "Total time: " ^ var.totalTime ^ " seconds | "
 if var.testBed
-  set var.passMsg = var.passMsg ^ "Bed: " ^ var.bedTarget ^ "°C in " ^ var.bedReachedTime ^ "s<br>"
+  set var.passMsg = var.passMsg ^ "Bed: " ^ var.bedTarget ^ "°C in " ^ var.bedReachedTime ^ "s | "
 if var.testChamber
-  set var.passMsg = var.passMsg ^ "Chamber: 100°C in " ^ var.chamberReachedTime ^ "s<br>"
-set var.passMsg = var.passMsg ^ "<br>Log: " ^ var.logFile
-set var.passMsg = var.passMsg ^ "<br>Params: " ^ var.paramFile
+  set var.passMsg = var.passMsg ^ "Chamber: 100°C in " ^ var.chamberReachedTime ^ "s | "
+set var.passMsg = var.passMsg ^ "Log: " ^ var.logFile
+set var.passMsg = var.passMsg ^ " | Params: " ^ var.paramFile
 M291 R"Heating Test Passed" P{var.passMsg} S2
 M98 P"0:/sys/led/resetstatus.g"
 

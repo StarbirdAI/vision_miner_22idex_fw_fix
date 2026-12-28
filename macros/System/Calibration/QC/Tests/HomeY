@@ -41,10 +41,10 @@ if var.avgDis < 0.4
   M98 P"0:/sys/led/resetstatus.g"
 else
   M98 P"0:/sys/led/fault.g"
-  var failMsg = "Y-Axis Alignment Test FAILED<br><br>"
-  set var.failMsg = var.failMsg ^ "Average misalignment: " ^ {var.avgDis} ^ " mm<br>"
-  set var.failMsg = var.failMsg ^ "Tolerance: 0.4 mm<br><br>"
-  set var.failMsg = var.failMsg ^ "The <b>" ^ {global.HomeYSide} ^ "</b> side Y-endstop needs adjustment.<br><br>"
+  var failMsg = "Y-Axis Alignment Test FAILED | "
+  set var.failMsg = var.failMsg ^ "Average misalignment: " ^ {var.avgDis} ^ " mm | "
+  set var.failMsg = var.failMsg ^ "Tolerance: 0.4 mm | "
+  set var.failMsg = var.failMsg ^ "The " ^ {global.HomeYSide} ^ " side Y-endstop needs adjustment. "
   set var.failMsg = var.failMsg ^ "Loosen the " ^ {global.HomeYSide} ^ " Y-endstop mounting and adjust its position to reduce misalignment."
   M291 R"Y-Axis Alignment Failed" P{var.failMsg} S2
   M98 P"0:/sys/led/resetstatus.g"

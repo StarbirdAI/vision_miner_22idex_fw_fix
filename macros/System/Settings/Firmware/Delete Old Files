@@ -45,7 +45,7 @@ if fileexists(var.cleanupMarker)
   set var.skipped = var.skipped + 1
 
   if var.executionMode == "manual"
-    M291 S1 T20 R"Cleanup skipped" P{"Old file cleanup was already applied.<br>Log: " ^ var.cleanupLogPath}
+    M291 S1 T20 R"Cleanup skipped" P{"Old file cleanup was already applied. Log: " ^ var.cleanupLogPath}
 
   M99
 
@@ -311,6 +311,6 @@ else
 
 if var.executionMode == "manual"
   if var.failed == 0
-    M291 S1 T30 R"Cleanup complete" P{"Deleted: " ^ var.deleted ^ "<br>Skipped missing: " ^ var.skipped ^ "<br>Failed: " ^ var.failed ^ "<br>Log: " ^ var.cleanupLogPath}
+    M291 S1 T30 R"Cleanup complete" P{"Deleted: " ^ var.deleted ^ " | Skipped missing: " ^ var.skipped ^ " | Failed: " ^ var.failed ^ " | Log: " ^ var.cleanupLogPath}
   else
-    M291 S1 T60 R"Cleanup finished with errors" P{"Deleted: " ^ var.deleted ^ "<br>Skipped missing: " ^ var.skipped ^ "<br>Failed: " ^ var.failed ^ "<br>Log: " ^ var.cleanupLogPath}
+    M291 S1 T60 R"Cleanup finished with errors" P{"Deleted: " ^ var.deleted ^ " | Skipped missing: " ^ var.skipped ^ " | Failed: " ^ var.failed ^ " | Log: " ^ var.cleanupLogPath}

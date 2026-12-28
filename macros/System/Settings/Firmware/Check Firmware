@@ -35,15 +35,15 @@ while var.i < #boards
 
 ; Show message about Main Board Firmware
 if var.mainBoardIndex != null
-  set var.msgBodyPart1 = var.msgBodyPart1 ^ "<br>Main Board: " ^ boards[var.mainBoardIndex].firmwareVersion
+  set var.msgBodyPart1 = var.msgBodyPart1 ^ " | Main Board: " ^ boards[var.mainBoardIndex].firmwareVersion
 else
-  set var.msgBodyPart1 = var.msgBodyPart1 ^ "<br>Main Board is not identified"
+  set var.msgBodyPart1 = var.msgBodyPart1 ^ " | Main Board is not identified"
 
 ; Show message about Expansion Board Firmware
 if var.expBoardIndex != null
-  set var.msgBodyPart1 = var.msgBodyPart1 ^ "<br>Expansion Board: " ^ boards[var.expBoardIndex].firmwareVersion
+  set var.msgBodyPart1 = var.msgBodyPart1 ^ " | Expansion Board: " ^ boards[var.expBoardIndex].firmwareVersion
 else
-  set var.msgBodyPart1 = var.msgBodyPart1 ^ "<br>Expansion Board is not identified"
+  set var.msgBodyPart1 = var.msgBodyPart1 ^ " | Expansion Board is not identified"
 
 
 ; Look for Wifi Module in the interfaces
@@ -59,22 +59,22 @@ if #network.interfaces > 0
 
 ; Show message about Wifi Module
 if var.wifiBoardVersion != null
-  set var.msgBodyPart1 = var.msgBodyPart1 ^ "<br>Wi-Fi Module: " ^ var.wifiBoardVersion
+  set var.msgBodyPart1 = var.msgBodyPart1 ^ " | Wi-Fi Module: " ^ var.wifiBoardVersion
 else
-  set var.msgBodyPart1 = var.msgBodyPart1 ^ "<br>Wi-Fi Module is not identified"
+  set var.msgBodyPart1 = var.msgBodyPart1 ^ " | Wi-Fi Module is not identified"
 
 ; Append Updates URL
-set var.msgBodyPart1 = var.msgBodyPart1 ^ "<br><a href=" ^ var.macrosReleaseUrl ^ " target=_blank>Firmware Update Guide</a>"
+set var.msgBodyPart1 = var.msgBodyPart1 ^ " | Firmware Update Guide: " ^ var.macrosReleaseUrl
 
 ; Show info about the Slicer Config
 if fileexists(var.slicerVersionPath)
   var slicerVersion = fileread(var.slicerVersionPath, 0, 2, ',')
-  set var.msgBodyPart2 = var.msgBodyPart2 ^ "<br>Slicer Config: " ^ var.slicerVersion[0] ^ " (last used)"
+  set var.msgBodyPart2 = var.msgBodyPart2 ^ " | Slicer Config: " ^ var.slicerVersion[0] ^ " (last used)"
 else
-  set var.msgBodyPart2 = var.msgBodyPart2 ^ "<br>Slicer Config: not used yet"
+  set var.msgBodyPart2 = var.msgBodyPart2 ^ " | Slicer Config: not used yet"
 
 ; Append info about DWC
-set var.msgBodyPart2 = var.msgBodyPart2 ^ "<br>Web Control: Go to Settings → Machine Specific, look for DWC"
+set var.msgBodyPart2 = var.msgBodyPart2 ^ " | Web Control: Go to Settings > Machine Specific, look for DWC"
 
 
 ; Show messages to the user

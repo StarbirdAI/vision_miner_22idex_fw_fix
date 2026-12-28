@@ -1,8 +1,8 @@
 ; ---- User confirmation for fault detection ----
-var startMsg = "Start simplified chamber sensor calibration?<br>Remove low-melting materials first."
-set var.startMsg = var.startMsg ^ "<br>Hold X or U endstop to abort at any time."
-set var.startMsg = var.startMsg ^ "<br>Immediate calibration skips heating/soaking phases."
-M291 S4 K{"Start test","Start (No fault detection)","Immediate calibration","Cancel"} R"Chamber Temperature Calibration" P{var.startMsg}
+var startMsg = "Remove low-melting materials first."
+set var.startMsg = var.startMsg ^ " Hold X or U endstop to abort."
+set var.startMsg = var.startMsg ^ " Instant = no heating. NoDetect = fault detection OFF."
+M291 S4 K{"Start","NoDetect","Instant","Cancel"} R"Chamber Temperature Calibration" P{var.startMsg}
 
 ; Track fault detection state
 var disableFaultDetection = false
@@ -20,7 +20,7 @@ else
   abort "Calibration cancelled by user."
 
 ; ---- Calibration method selection ----
-M291 S4 K{"Automatic (T0+T1 avg)","Manual (IR/Probe)","Cancel"} R"Calibration Method" P"Select calibration method:<br>Automatic: Uses tool temperatures<br>Manual: You measure with IR/probe"
+M291 S4 K{"Auto","Manual","Cancel"} R"Calibration Method" P"Select calibration method: Automatic: Uses tool temperatures | Manual: You measure with IR/probe"
 
 var useManualCalibration = false
 
@@ -33,9 +33,9 @@ else
 
 ; ---- Heating duration selection ----
 if !var.immediateCalibration
-  var heatMsg = "Select heating duration:<br>30 minutes is recommended for most cases."
-  set var.heatMsg = var.heatMsg ^ "<br>Longer heating ensures better thermal stability."
-  M291 S4 K{"30 minutes (Default)","Custom duration","Cancel"} R"Heating Duration" P{var.heatMsg}
+  var heatMsg = "Select heating duration: 30 minutes is recommended for most cases."
+  set var.heatMsg = var.heatMsg ^ " Longer heating ensures better thermal stability."
+  M291 S4 K{"30 min","Custom","Cancel"} R"Heating Duration" P{var.heatMsg}
   
   ; heatingMinutes already initialized to 30 at top of file
   
@@ -43,8 +43,8 @@ if !var.immediateCalibration
     ; Using default 30 minutes (already set)
   elif input == 1
     ; Ask for custom heating duration
-    var customMsg = "Enter heating duration (5-120 minutes):<br>Recommended: 30-60 minutes"
-    set var.customMsg = var.customMsg ^ "<br>Minimum: 5 minutes for safety"
+    var customMsg = "Enter heating duration (5-120 minutes): Recommended: 30-60 minutes"
+    set var.customMsg = var.customMsg ^ " | Minimum: 5 minutes for safety"
     M291 J1 L5 H120 F30 P{var.customMsg} R"Custom Heating Duration" S5
     if result == -1
       abort "Calibration cancelled by user."
@@ -57,7 +57,7 @@ else
 
 ; ---- Safety preparations ----
 if !var.immediateCalibration
-  M291 S4 K{"Continue","Cancel"} R"Remove Plastics" P"Remove low-temperature filaments from chamber.<br>This prevents damage during heating."
+  M291 S4 K{"Continue","Cancel"} R"Remove Plastics" P"Remove low-temperature filaments from chamber. This prevents damage during heating."
   
   if input != 0
     ; Reset temperatures and abort
@@ -492,9 +492,9 @@ if var.bestError > var.maxAcceptableError
   M98 P"0:/sys/user/actions/ChamberTempSensor.g"
   
   ; Build failure message in parts to stay under 256 char limit
-  var failMsg = "CALIBRATION FAILED - Results:<br>Best C coefficient: " ^ var.cSign ^ var.cFormatted ^ "e-8<br>"
-  set var.failMsg = var.failMsg ^ "Final error: " ^ var.bestError ^ "°C (>" ^ var.maxAcceptableError ^ "°C)<br>"
-  set var.failMsg = var.failMsg ^ "Iterations: " ^ var.iterations ^ "<br>Error too large - using default sensor settings"
+  var failMsg = "CALIBRATION FAILED - Results: Best C coefficient: " ^ var.cSign ^ var.cFormatted ^ "e-8 | "
+  set var.failMsg = var.failMsg ^ "Final error: " ^ var.bestError ^ "°C (>" ^ var.maxAcceptableError ^ "°C) | "
+  set var.failMsg = var.failMsg ^ "Iterations: " ^ var.iterations ^ " | Error too large - using default sensor settings"
   echo >>{var.logFile} "RESULT: Calibration FAILED - error=" ^ var.bestError ^ "C"
   M291 R"Calibration Failed" P{var.failMsg} S2
 else
@@ -509,9 +509,9 @@ else
   M98 P"0:/sys/led/end.g"
 
   ; Build success message in parts to stay under 256 char limit
-  var successMsg = "CALIBRATION SUCCESS - Results:<br>Best C coefficient: " ^ var.cSign ^ var.cFormatted ^ "e-8<br>"
-  set var.successMsg = var.successMsg ^ "Final error: " ^ var.bestError ^ "°C (≤" ^ var.maxAcceptableError ^ "°C)<br>"
-  set var.successMsg = var.successMsg ^ "Iterations: " ^ var.iterations ^ "<br>Configuration saved and applied"
+  var successMsg = "CALIBRATION SUCCESS - Results: Best C coefficient: " ^ var.cSign ^ var.cFormatted ^ "e-8 | "
+  set var.successMsg = var.successMsg ^ "Final error: " ^ var.bestError ^ "°C (<=" ^ var.maxAcceptableError ^ "°C) | "
+  set var.successMsg = var.successMsg ^ "Iterations: " ^ var.iterations ^ " | Configuration saved and applied"
   echo >>{var.logFile} "RESULT: Calibration SUCCESS - C=" ^ var.cSign ^ var.cFormatted ^ "e-8 error=" ^ var.bestError ^ "C"
   M291 R"Calibration Successful" P{var.successMsg} S2
 

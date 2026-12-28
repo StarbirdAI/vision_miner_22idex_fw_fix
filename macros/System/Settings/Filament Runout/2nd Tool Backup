@@ -1,10 +1,10 @@
 ; 2nd Tool Backup for Filament Runout
 ; This feature is currently under development
 
-var msg1 = "UNDER DEVELOPMENT<br>"
-var msg2 = "If Tool 0 runs out, switches to Tool 1.<br>"
-var msg3 = "REQUIRES:<br>"
-var msg4 = "- Same filament in both tools<br>"
+var msg1 = "UNDER DEVELOPMENT | "
+var msg2 = "If Tool 0 runs out, switches to Tool 1. "
+var msg3 = "REQUIRES: "
+var msg4 = "- Same filament in both tools | "
 var msg5 = "- Auto calibration done"
 var message = var.msg1 ^ var.msg2 ^ var.msg3 ^ var.msg4 ^ var.msg5
 

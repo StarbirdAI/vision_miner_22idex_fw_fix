@@ -6,7 +6,7 @@
 ;===============================================================================
 
 if !exists(param.A)
-  M291 S1 T0 R"Use Auto Calibration macro" P"Using separate calibration macros may cause issues.<br>Please use the Auto Calibration macro"
+  M291 S1 T0 R"Use Auto Calibration macro" P"Using separate calibration macros may cause issues. Please use the Auto Calibration macro"
   abort "Error: Auto Calibration macro required."
 
 
@@ -551,21 +551,21 @@ var stepsCalEnabled = global.stepsCalibration == true
 var squaringEnabled = global.xySquareMode == "auto"
 
 ; Build Axis Errors section
-var msg1 = "<b>Axis Errors:</b>"
+var msg1 = "Axis Errors:"
 var msg2 = ""
 if var.stepsCalEnabled
-  set var.msg1 = var.msg1 ^ "<br>X: " ^ var.XErrorBefore ^ " mm → 0 mm ✓"
-  set var.msg2 = "<br>Y: " ^ var.YErrorBefore ^ " mm → 0 mm ✓"
+  set var.msg1 = var.msg1 ^ " X: " ^ var.XErrorBefore ^ " mm now 0 mm OK"
+  set var.msg2 = " | Y: " ^ var.YErrorBefore ^ " mm now 0 mm OK"
 else
-  set var.msg1 = var.msg1 ^ "<br>X: " ^ var.XErrorBefore ^ " mm (not saved - calibration disabled in settings)"
-  set var.msg2 = "<br>Y: " ^ var.YErrorBefore ^ " mm (not saved - calibration disabled in settings)"
+  set var.msg1 = var.msg1 ^ " | X: " ^ var.XErrorBefore ^ " mm (not saved - calibration disabled in settings)"
+  set var.msg2 = " | Y: " ^ var.YErrorBefore ^ " mm (not saved - calibration disabled in settings)"
 
 ; Build Squareness section
 var msg3 = ""
 if var.squaringEnabled
-  set var.msg3 = "<br><br><b>Squareness:</b><br>" ^ var.alpha_deg ^ "° → 0° ✓"
+  set var.msg3 = " | Squareness: " ^ var.alpha_deg ^ "° now 0° OK"
 else
-  set var.msg3 = "<br><br><b>Squareness:</b><br>" ^ var.alpha_deg ^ "° (not saved - XY squaring disabled in settings)"
+  set var.msg3 = " | Squareness: " ^ var.alpha_deg ^ "° (not saved - XY squaring disabled in settings)"
 
 var msgFull = var.msg1 ^ var.msg2 ^ var.msg3
 

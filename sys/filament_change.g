@@ -3,7 +3,7 @@ G60 S0
 var changeRequested = exists(param.A)
 
 if !var.changeRequested
-  M291 R"Filament runout was detected" P"Change filament now?" S4 K{"Change Filament", "Don't Change"} F0
+  M291 R"Filament runout was detected" P"Change filament now?" S4 K{"Yes", "No"} F0
   if result = -1 || input == 1
     T R0
     M99
@@ -19,7 +19,7 @@ if state.currentTool == -1
   abort
 
 if state.currentTool == 2 || state.currentTool == 3
-  M291 R"Select Tool" P"Which tool should be serviced?" S4 K{"Left Tool (T0)", "Right Tool (T1)", "Cancel"} F0
+  M291 R"Select Tool" P"Which tool should be serviced?" S4 K{"Left T0", "Right T1", "Cancel"} F0
   if result = -1 || input == 2
     abort "Operation cancelled"
   if input == 0

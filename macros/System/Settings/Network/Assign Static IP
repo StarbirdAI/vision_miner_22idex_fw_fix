@@ -31,11 +31,11 @@ else
     abort "Error: No active network connection found. Please connect to a network first."
 
 ; Step 3: Show information about current connection and IP configuration options
-var infoMsg1 = "Current Connection: " ^ var.networkType ^ "<br>"
-var infoMsg2 = "Current IP Address: " ^ var.currentIP ^ "<br>"
-var infoMsg3 = "Assign a static IP address to this connection.<br>"
+var infoMsg1 = "Current Connection: " ^ var.networkType ^ " | "
+var infoMsg2 = "Current IP Address: " ^ var.currentIP ^ " | "
+var infoMsg3 = "Assign a static IP address to this connection. "
 var infoMsg4 = "The current IP address will be saved, or you can specify a different one."
-M291 R"Static IP Assignment" P{var.infoMsg1 ^ var.infoMsg2 ^ var.infoMsg3 ^ var.infoMsg4} S4 K{"Use Current IP","Use Custom IP","Cancel"} F0
+M291 R"Static IP Assignment" P{var.infoMsg1 ^ var.infoMsg2 ^ var.infoMsg3 ^ var.infoMsg4} S4 K{"Current","Custom","Cancel"} F0
 
 if input == 2
     abort "Script canceled by user"
@@ -45,9 +45,9 @@ var targetIP = var.currentIP
 
 if input == 1
     ; User chose custom IP
-    var warnMsg1 = "⚠️ Important: Enter a valid IP address for your network.<br>"
-    var warnMsg2 = "If there is an IP conflict or invalid configuration,<br>"
-    var warnMsg3 = "the machine may not be able to connect to the network.<br>"
+    var warnMsg1 = "Important: Enter a valid IP address for your network. "
+    var warnMsg2 = "If there is an IP conflict or invalid configuration, "
+    var warnMsg3 = "the machine may not be able to connect to the network. "
     var warnMsg4 = "Proceed at your own risk."
     M291 R"Custom IP Warning" P{var.warnMsg1 ^ var.warnMsg2 ^ var.warnMsg3 ^ var.warnMsg4} S3
     
@@ -55,11 +55,11 @@ if input == 1
     set var.targetIP = input
 
 ; Step 5: Test or Skip Test option
-var testMsg1 = "IP Address: " ^ var.targetIP ^ "<br>"
-var testMsg2 = "Subnet: " ^ var.subnet ^ "<br>"
-var testMsg3 = "Gateway: " ^ var.gateway ^ "<br>"
+var testMsg1 = "IP Address: " ^ var.targetIP ^ " | "
+var testMsg2 = "Subnet: " ^ var.subnet ^ " | "
+var testMsg3 = "Gateway: " ^ var.gateway ^ " | "
 var testMsg4 = "Test the configuration before saving, or skip test and save directly."
-M291 R"Static IP Configuration" P{var.testMsg1 ^ var.testMsg2 ^ var.testMsg3 ^ var.testMsg4} S4 K{"Test Configuration","Skip Test & Save","Cancel"} F0
+M291 R"Static IP Configuration" P{var.testMsg1 ^ var.testMsg2 ^ var.testMsg3 ^ var.testMsg4} S4 K{"Test","Save","Cancel"} F0
 
 if input == 2
     abort "Script canceled by user"
@@ -72,7 +72,7 @@ if input == 1
             echo >>"0:/sys/user/actions/NetworkMode.g" "M553 P" ^ var.subnet
         if var.gateway != "0.0.0.0"
             echo >>"0:/sys/user/actions/NetworkMode.g" "M554 P" ^ var.gateway
-        M291 S2 R"Configuration Saved" P{"Ethernet static IP saved: " ^ var.targetIP ^ "<br>Configuration will be active after restart."}
+        M291 S2 R"Configuration Saved" P{"Ethernet static IP saved: " ^ var.targetIP ^ " | Configuration will be active after restart."}
     elif var.networkType == "WIFI"
         ; Save SSID before any operations
         var wifiSSID = network.interfaces[1].ssid
@@ -84,14 +84,14 @@ if input == 1
         ; Save WiFi configuration with static IP
         echo >"0:/sys/user/actions/WiFiPass.g" "M587 S""" ^ var.wifiSSID ^ """ P""" ^ var.wifiPass ^ """ I" ^ var.targetIP
         echo >"0:/sys/user/actions/NetworkMode.g" "M552 I1 S1 ; Enable WiFi Client Mode"
-        M291 S2 R"Configuration Saved" P{"WiFi static IP saved: " ^ var.targetIP ^ "<br>Configuration will be active after restart."}
+        M291 S2 R"Configuration Saved" P{"WiFi static IP saved: " ^ var.targetIP ^ " | Configuration will be active after restart."}
     M99
 
 ; User chose to test configuration (input == 0)
-var testingMsg1 = "You will lose connection momentarily.<br>"
-var testingMsg2 = "Machine will test the static IP configuration.<br>"
-var testingMsg3 = "🟡 YELLOW - Testing<br>🟢 GREEN - Success<br>🔴 RED - Failed"
-M291 R"Testing Static IP" P{var.testingMsg1 ^ var.testingMsg2 ^ var.testingMsg3} S4 K{"Begin Test","Cancel"} F0
+var testingMsg1 = "You will lose connection momentarily. "
+var testingMsg2 = "Machine will test the static IP configuration. "
+var testingMsg3 = "YELLOW - Testing | GREEN - Success | RED - Failed"
+M291 R"Testing Static IP" P{var.testingMsg1 ^ var.testingMsg2 ^ var.testingMsg3} S4 K{"Test","Cancel"} F0
 
 if input == 1
     abort "Test canceled by user"
@@ -134,8 +134,8 @@ if var.networkType == "ETHERNET"
         if var.gateway != "0.0.0.0"
             echo >>"0:/sys/user/actions/NetworkMode.g" "M554 P" ^ var.gateway
         
-        var successMsg1 = "Static IP Configuration Successful<br>"
-        var successMsg2 = "IP Address: " ^ var.targetIP ^ "<br>"
+        var successMsg1 = "Static IP Configuration Successful | "
+        var successMsg2 = "IP Address: " ^ var.targetIP ^ " | "
         var successMsg3 = "Configuration saved. This IP will remain active after restart."
         M291 S2 R"Success" P{var.successMsg1 ^ var.successMsg2 ^ var.successMsg3}
         
@@ -159,9 +159,9 @@ if var.networkType == "ETHERNET"
         M98 P"0:/sys/temp-network.g"
         
         var failMsg1 = "Static IP test failed. Unable to connect with IP: " ^ var.targetIP
-        var failMsg2 = "<br>Your router is managing IP addresses and is not accepting the static IP request."
-        var failMsg3 = "<br>Please check your router settings or contact your network administrator."
-        var failMsg4 = "<br>Restored original IP: " ^ var.currentIP
+        var failMsg2 = " | Your router is managing IP addresses and is not accepting the static IP request."
+        var failMsg3 = " Please check your router settings or contact your network administrator."
+        var failMsg4 = " Restored original IP: " ^ var.currentIP
         M291 S2 R"Test Failed" P{var.failMsg1 ^ var.failMsg2 ^ var.failMsg3 ^ var.failMsg4}
         M98 P"0:/sys/led/resetstatus.g"
         M471 P"0:/sys/temp-network.g"  ; Clean up temp file
@@ -216,9 +216,9 @@ elif var.networkType == "WIFI"
                     
                     ; Build error message
                     var errorMsg = "Failed to configure static IP after 2 attempts."
-                    set var.errorMsg = var.errorMsg ^ "<br>Your network has been restored in DHCP mode."
-                    set var.errorMsg = var.errorMsg ^ "<br>Your router is managing IP addresses and is not accepting the static IP request."
-                    set var.errorMsg = var.errorMsg ^ "<br>Please check your router settings or contact your network administrator."
+                    set var.errorMsg = var.errorMsg ^ " Your network has been restored in DHCP mode."
+                    set var.errorMsg = var.errorMsg ^ " Your router is managing IP addresses and is not accepting the static IP request."
+                    set var.errorMsg = var.errorMsg ^ " Please check your router settings or contact your network administrator."
                     M291 S2 R"WiFi Static IP Failed" P{var.errorMsg}
                     M98 P"0:/sys/led/resetstatus.g"
                     abort "M587 static IP failed, restored DHCP mode"
@@ -260,7 +260,7 @@ elif var.networkType == "WIFI"
                     set var.iterations = var.iterations + 1
                     G4 S3
             
-            M291 S2 R"Test Failed" P{"Static IP test failed.<br>Unable to connect with IP: " ^ var.targetIP ^ "<br>Restored original connection."}
+            M291 S2 R"Test Failed" P{"Static IP test failed. Unable to connect with IP: " ^ var.targetIP ^ " | Restored original connection."}
             M98 P"0:/sys/led/resetstatus.g"
     else
             ; Success - IPs match!
@@ -270,8 +270,8 @@ elif var.networkType == "WIFI"
             echo >"0:/sys/user/actions/WiFiPass.g" "M587 S""" ^ var.wifiSSID ^ """ P""" ^ var.wifiPass ^ """ I" ^ var.targetIP
             echo >"0:/sys/user/actions/NetworkMode.g" "M552 I1 S1 ; Enable WiFi Client Mode"
             
-            var successMsg1 = "Static IP Configuration Successful<br>"
-            var successMsg2 = "IP Address: " ^ var.targetIP ^ "<br>"
+            var successMsg1 = "Static IP Configuration Successful | "
+            var successMsg2 = "IP Address: " ^ var.targetIP ^ " | "
             var successMsg3 = "Configuration saved. This IP will remain active after restart."
             M291 S2 R"Success" P{var.successMsg1 ^ var.successMsg2 ^ var.successMsg3}
             

@@ -1,9 +1,9 @@
-var msg1 = "Periodic nozzle wiping will automatically clean the nozzle during printing.<br>"
-var msg2 = "This happens at layer changes and is helpful for oozy materials<br>"
+var msg1 = "Periodic nozzle wiping will automatically clean the nozzle during printing. "
+var msg2 = "This happens at layer changes and is helpful for oozy materials | "
 var msg3 = "like ULTEM, PEI, PPSU, or long prints with any material."
 var message = var.msg1 ^ var.msg2 ^ var.msg3
 
-M291 S4 R"Periodic Nozzle Wiping" P{var.message} K{"Configure Frequency","Disable"} F0
+M291 S4 R"Periodic Nozzle Wiping" P{var.message} K{"Set up","Disable"} F0
 
 if input = 1
     ; Disable periodic wiping
@@ -17,9 +17,9 @@ if input = 1
     abort
 
 ; User chose to configure - show frequency options
-var freq_msg = "How often should the nozzle be wiped?<br><br>Every Layer = Most thorough, adds time<br>Every 2nd = Good balance<br>Every 5th = Minimal impact<br>Custom = Specify your own interval"
+var freq_msg = "How often should the nozzle be wiped? Every Layer = Most thorough, adds time | Every 2nd = Good balance | Every 5th = Minimal impact | Custom = Specify your own interval"
 
-M291 S4 R"Wipe Frequency" P{var.freq_msg} K{"Every Layer","Every 2nd Layer","Every 5th Layer","Custom"} F0
+M291 S4 R"Wipe Frequency" P{var.freq_msg} K{"Every 1","Every 2","Every 5","Custom"} F0
 
 var frequency = 1
 
@@ -31,7 +31,7 @@ elif input = 2
     set var.frequency = 5
 else
     ; Custom frequency
-    M291 S6 R"Custom Frequency" P"Enter the number of layers between each wipe:<br>(Recommended: 2-10 layers)" L1 H50 F5
+    M291 S6 R"Custom Frequency" P"Enter the number of layers between each wipe: (Recommended: 2-10 layers)" L1 H50 F5
     set var.frequency = input
 
 ; Save the configuration
@@ -48,4 +48,4 @@ if var.frequency > 1
     set var.freq_text = "every " ^ var.frequency ^ " layers"
 
 echo "Periodic wiping enabled: " ^ var.freq_text
-M291 S1 R"Enabled" P{"Periodic nozzle wiping is now enabled<br>" ^ var.freq_text ^ "."} T5
+M291 S1 R"Enabled" P{"Periodic nozzle wiping is now enabled | " ^ var.freq_text ^ "."} T5

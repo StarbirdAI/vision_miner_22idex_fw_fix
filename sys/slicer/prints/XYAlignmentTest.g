@@ -25,10 +25,10 @@ set var.chamber = input
 ; set var.fan = input / 100.0
 ; M106 S{var.fan}
 
-var msg1 = "Tool 0 temperature: "^ var.t0 ^ "<br>"
-var msg2 = "Tool 1 temperature: " ^ var.t1 ^ "<br>"
-var msg3 = "Bed temperature: " ^ var.bed  ^ "<br>"
-var msg4 = "Chamber temperature: " ^ var.chamber ^ "<br>"
+var msg1 = "Tool 0 temperature: "^ var.t0 ^ " | "
+var msg2 = "Tool 1 temperature: " ^ var.t1 ^ " | "
+var msg3 = "Bed temperature: " ^ var.bed  ^ " | "
+var msg4 = "Chamber temperature: " ^ var.chamber ^ " | "
 ;var msg5 = "Fan Speed: " ^ floor(var.fan * 100) ^"%<br>"
 var msg = var.msg1 ^ var.msg2 ^ var.msg3 ^ var.msg4 ;^ var.msg5 
 

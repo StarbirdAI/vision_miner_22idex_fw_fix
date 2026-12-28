@@ -73,7 +73,7 @@ M98 P"0:/sys/user/variables/Tool-1-Extrude.g"
 
 if move.axes[2].babystep != 0
 	echo "Warning: Adjustment of "^move.axes[2].babystep^" mm was detected, please save Z - Offset"
-	M291 S1 R"Save Z-Offset" P{"Adjustment of "^move.axes[2].babystep^" mm was detected.<br>It is recommended to save this Z-Offset adjustment."} T0
+	M291 S1 R"Save Z-Offset" P{"Adjustment of "^move.axes[2].babystep^" mm was detected. It is recommended to save this Z-Offset adjustment."} T0
 
 M98 P"0:/sys/user/variables/FilamentBackup.g" ; load filament runout tool swap variable
 

@@ -1,4 +1,4 @@
-M291 R"Endstop Test" P"Do you want to start the endstop test?" S4 K{"Test","Skip","Adjust Build Plate","Cancel"}
+M291 R"Endstop Test" P"Do you want to start the endstop test?" S4 K{"Test","Skip","Adjust","Cancel"}
 
 if input == 3
     abort "Error: Test cancelled by user"

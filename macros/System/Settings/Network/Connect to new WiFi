@@ -18,19 +18,19 @@ elif network.interfaces[1].actualIP != "0.0.0.0"
 M98 P"0:/sys/user/variables/APName.g"
 
 ; Step 2: Ask for SSID and password
-M291 J1 R"Enter WiFi Network Name (SSID)" P"Case sensitive. Make sure to connect to a 2.4GHz network. The WiFi module will not connect to 5.0GHz networks." S7
+M291 J1 R"Enter WiFi Network Name (SSID)" P"Case sensitive. Make sure to connect to a 2.4GHz network. The WiFi module will not connect to 5.0GHz networks." S7 H32
 var nn = input
-M291 J1 R"Enter WiFi Network Password" P"Case sensitive. Make sure to connect to a 2.4GHz network. The WiFi module will not connect to 5.0GHz networks." S7
+M291 J1 R"Enter WiFi Network Password" P"Case sensitive. Make sure to connect to a 2.4GHz network. The WiFi module will not connect to 5.0GHz networks." S7 H63
 var pp = input
 
 ; Save credentials for reuse
 echo >"0:/sys/user/actions/WiFiPass.g" "M587 S""" ^ var.nn ^ """ P""" ^ var.pp ^ """"
 
 ; Step 3: Confirm and test connection
-var testMsg1 = "You will lose connection momentarily.<br>"
-var testMsg2 = "Make sure WiFi is available and in range.<br>"
-var testMsg3 = "🟡 YELLOW - Testing<br>🟢 GREEN - Success<br>🔴 RED - Failed"
-M291 R"Testing WiFi Connection" P{var.testMsg1 ^ var.testMsg2 ^ var.testMsg3} S4 K{"Begin Test","Cancel"} F0
+var testMsg1 = "You will lose connection momentarily. "
+var testMsg2 = "Make sure WiFi is available and in range. "
+var testMsg3 = "YELLOW - Testing | GREEN - Success | RED - Failed"
+M291 R"Testing WiFi Connection" P{var.testMsg1 ^ var.testMsg2 ^ var.testMsg3} S4 K{"Test","Cancel"} F0
 
 if input == 1
     abort "Script canceled by user"
@@ -77,17 +77,17 @@ if var.connectionSuccess
     ; Show success message with options
     var wifiIP = network.interfaces[1].actualIP
     var localName = global.APName ^ ".local"
-    var successMsg1 = "✅ WiFi Connected Successfully!<br><br>"
-    var successMsg2 = "Network: " ^ var.nn ^ "<br>"
-    var successMsg3 = "IP Address: " ^ var.wifiIP ^ "<br>"
-    var successMsg4 = "Local Domain: " ^ var.localName ^ "<br><br>"
+    var successMsg1 = "WiFi Connected Successfully! "
+    var successMsg2 = "Network: " ^ var.nn ^ " | "
+    var successMsg3 = "IP Address: " ^ var.wifiIP ^ " | "
+    var successMsg4 = "Local Domain: " ^ var.localName ^ " | "
     var successMsg5 = "Would you like to save this mode?"
-    M291 S4 R"Connection Successful" P{var.successMsg1 ^ var.successMsg2 ^ var.successMsg3 ^ var.successMsg4 ^ var.successMsg5} K{"Save Mode","Revert to Previous","Cancel"} F0
+    M291 S4 R"Connection Successful" P{var.successMsg1 ^ var.successMsg2 ^ var.successMsg3 ^ var.successMsg4 ^ var.successMsg5} K{"Save","Undo","Cancel"} F0
     
     if input == 0
         ; User chose "Save Mode"
         echo >"0:/sys/user/actions/NetworkMode.g" "M552 I1 S1 ; Enable WiFi Client Mode"
-        M291 S1 R"Mode Saved" P{"WiFi Client mode has been saved and will remain active after restart.<br>Network: " ^ var.nn} T0
+        M291 S1 R"Mode Saved" P{"WiFi Client mode has been saved and will remain active after restart. Network: " ^ var.nn} T0
         M98 P"0:/sys/led/resetstatus.g"
         M99
     elif input == 1
@@ -137,7 +137,7 @@ if var.connectionSuccess
         ; Get restored IP
         var restoredIP = var.previousMode == "ETH" || var.previousMode == "ETPC" ? network.interfaces[0].actualIP : network.interfaces[1].actualIP
         
-        M291 S1 R"Reverted to Previous Mode" P{"Successfully restored previous mode.<br>IP Address: " ^ var.restoredIP} T0
+        M291 S1 R"Reverted to Previous Mode" P{"Successfully restored previous mode. IP Address: " ^ var.restoredIP} T0
         M99
     else
         ; User chose "Cancel" - stay in new mode but don't save
@@ -192,6 +192,6 @@ var restoredIP = var.previousMode == "ETH" || var.previousMode == "ETPC" ? netwo
 if var.restoredIP == "0.0.0.0"
     set var.restoredIP = var.previousIP
 
-M291 S2 R"Connection Failed" P{"❌ WiFi connection failed.<br><br>Automatically reverted to previous mode.<br>IP Address: " ^ var.restoredIP}
+M291 S2 R"Connection Failed" P{"WiFi connection failed. Automatically reverted to previous mode. IP Address: " ^ var.restoredIP}
 
 M98 P"0:/sys/led/resetstatus.g"
